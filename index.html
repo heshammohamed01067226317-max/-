@@ -267,6 +267,7 @@ table.data-table th { background: #f8fafc; color: var(--muted); font-weight: 800
           <h3 style="font-size:22px;font-weight:900;margin-bottom:8px;">أحسنت! أنهيت تدريب الخريطة</h3>
           <p id="mapSummaryText" style="font-size:16px;color:var(--muted);margin-bottom:20px;"></p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-success btn-sm" onclick="sendLastMapToWhatsApp()">📲 إرسال النتيجة على واتساب</button>
             <button class="btn-primary btn-sm" onclick="retryCurrentContinent()">🔄 إعادة التدريب</button>
             <button class="btn-secondary btn-sm" onclick="exitMapQuiz()">🗺️ اختيار قارة أخرى</button>
           </div>
@@ -351,7 +352,9 @@ table.data-table th { background: #f8fafc; color: var(--muted); font-weight: 800
           <small>إدارة الطلاب • الامتحانات • التصحيح • الخرائط</small>
         </div>
       </div>
-      <div class="user-pill">
+      <div class="user-pill" style="flex-wrap:wrap;">
+        <span class="user-badge" id="cloudStatusBadge">✅ المنصة جاهزة</span>
+        <button class="btn-secondary btn-sm" onclick="manualCloudRefresh()" title="تحديث البيانات من السحابة">🔄 تحديث</button>
         <button class="btn-accent btn-sm" onclick="previewGuideAsAdmin()">📚 معاينة الملزمة</button>
         <button class="btn-logout" onclick="logout()">خروج</button>
       </div>
@@ -359,6 +362,10 @@ table.data-table th { background: #f8fafc; color: var(--muted); font-weight: 800
   </header>
 
   <div class="container">
+    <div id="firebaseSetupBanner" class="card hidden" style="background:#fffbeb;border:2px solid #f59e0b;color:#92400e;">
+      <strong>⚠️ المنصة تعمل حالياً بالتخزين المحلي (على هذا الجهاز فقط)</strong>
+      <p style="font-size:13.5px;margin-top:4px;">لتفعيل مزامنة أكواد الطلاب والدرجات أونلاين، افتح ملف <code>index.html</code> وضع رابط <strong>Firebase Realtime Database</strong> داخل <code>FIREBASE_DB_URL</code> في بداية الكود ثم أعد رفعه.</p>
+    </div>
     <div class="stats-row" id="adminStatsRow"></div>
 
     <div class="sub-tabs">
@@ -442,7 +449,114 @@ table.data-table th { background: #f8fafc; color: var(--muted); font-weight: 800
 </div>
 
 <script>
-const STORAGE_KEY = 'hesham_platform_prod_v3';
+const STORAGE_KEY = 'hesham_platform_prod_v5';
+
+// ==================== إعدادات الربط السحابي (Firebase Realtime Database) ====================
+// الصق رابط قاعدة البيانات الخاص بك هنا بين علامتي التنصيص
+// مثال: const FIREBASE_DB_URL = "https://hesham-platform-default-rtdb.firebaseio.com";
+const FIREBASE_DB_URL = "";
+
+function getCloudUrl() {
+  return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+}
+
+function isCloudEnabled() {
+  return /^https?:\/\/.+/i.test(getCloudUrl());
+}
+
+function fbKey(str) {
+  return String(str || '').trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_');
+}
+
+async function fbRequest(path, method = 'GET', body = null) {
+  if (!isCloudEnabled()) return null;
+  const url = `${getCloudUrl()}/platform/${path}.json`;
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body !== null) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  if (!res.ok) throw new Error('Firebase HTTP ' + res.status);
+  return await res.json();
+}
+
+let _syncInProgress = false;
+async function syncFromCloud(silent = true) {
+  if (!isCloudEnabled() || _syncInProgress) {
+    updateCloudBadge();
+    return false;
+  }
+  _syncInProgress = true;
+  try {
+    const res = await fetch(`${getCloudUrl()}/platform.json`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      if (data.config && data.config.adminPass) {
+        state.adminPass = data.config.adminPass;
+      }
+      if (data.students && typeof data.students === 'object') {
+        state.students = Object.values(data.students)
+          .filter(Boolean)
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      } else {
+        state.students = [];
+      }
+      if (data.examsMeta && typeof data.examsMeta === 'object') {
+        state.exams.forEach(ex => {
+          const meta = data.examsMeta[ex.id];
+          if (meta) {
+            ex.locked = !!meta.locked;
+            ex.unlockAt = meta.unlockAt || '';
+          }
+        });
+      }
+      if (data.submissions && typeof data.submissions === 'object') {
+        state.submissions = Object.values(data.submissions)
+          .filter(Boolean)
+          .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+      } else {
+        state.submissions = [];
+      }
+      if (data.mapResults && typeof data.mapResults === 'object') {
+        state.mapResults = Object.values(data.mapResults)
+          .filter(Boolean)
+          .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+      } else {
+        state.mapResults = [];
+      }
+      saveState();
+    }
+    updateCloudBadge(true);
+    if (!silent) showToast('تمت مزامنة البيانات أونلاين بنجاح', 'success');
+    return true;
+  } catch (err) {
+    updateCloudBadge(false);
+    if (!silent) showToast('تعذر الاتصال بـ Firebase – تحقق من الإنترنت والرابط', 'error');
+    return false;
+  } finally {
+    _syncInProgress = false;
+  }
+}
+
+function updateCloudBadge(connected = null) {
+  const badge = document.getElementById('cloudStatusBadge');
+  const banner = document.getElementById('firebaseSetupBanner');
+  if (banner) banner.classList.add('hidden');
+  if (!badge) return;
+  if (!isCloudEnabled()) {
+    badge.textContent = '✅ المنصة جاهزة (10 أكواد)';
+  } else if (connected === false) {
+    badge.textContent = '🔴 غير متصل بالسحابة';
+  } else {
+    badge.textContent = '🟢 متصل أونلاين (Firebase)';
+  }
+}
+
+async function manualCloudRefresh() {
+  if (!isCloudEnabled()) return showToast('أضف رابط Firebase أولاً في ملف index.html', 'error');
+  showToast('جاري تحديث البيانات...');
+  await syncFromCloud(false);
+  if (currentUser && currentUser.role === 'admin') renderAdminAll();
+}
 
 // ==================== HELPERS ====================
 function esc(str) {
@@ -886,10 +1000,32 @@ const GUIDE_SECTIONS = [
 ];
 
 // ==================== STATE MANAGEMENT ====================
+const BUILT_IN_STUDENTS = [
+  { id: 'st_bi_1', name: 'هدى', code: 'H1122', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_2', name: 'كريم', code: 'K1221', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_3', name: 'طالب 3', code: 'M1331', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_4', name: 'طالب 4', code: 'A1441', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_5', name: 'طالب 5', code: 'S1551', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_6', name: 'طالب 6', code: 'R1661', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_7', name: 'طالب 7', code: 'N1771', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_8', name: 'طالب 8', code: 'Y1881', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_9', name: 'طالب 9', code: 'T1991', createdAt: '2026-12-05T18:00:00.000Z' },
+  { id: 'st_bi_10', name: 'طالب 10', code: 'Z2026', createdAt: '2026-12-05T18:00:00.000Z' }
+];
+
+// رقم واتساب المدرس لاستقبال النتائج (اختياري – لو فارغ يفتح واتساب مباشرة لتختار أ/ هشام)
+const TEACHER_WHATSAPP = "";
+
+function openWhatsAppWithText(msg) {
+  const num = (TEACHER_WHATSAPP || '').replace(/[^0-9]/g, '');
+  const base = num ? `https://wa.me/${num}` : 'https://wa.me/';
+  window.open(`${base}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
 function getDefaultState() {
   return {
     adminPass: 'ADMIN2026',
-    students: [],
+    students: BUILT_IN_STUDENTS.map(s => ({ ...s })),
     mapQuestions: DEFAULT_MAP_QUESTIONS,
     exams: DEFAULT_EXAMS,
     submissions: [],
@@ -912,7 +1048,7 @@ function loadState() {
     }
     const parsed = JSON.parse(raw);
     if (!parsed.adminPass) parsed.adminPass = 'ADMIN2026';
-    if (!Array.isArray(parsed.students)) parsed.students = [];
+    if (!Array.isArray(parsed.students) || parsed.students.length === 0) parsed.students = BUILT_IN_STUDENTS.map(s => ({ ...s }));
     if (!Array.isArray(parsed.mapQuestions) || parsed.mapQuestions.length < 70 || !parsed.mapQuestions[0].type) parsed.mapQuestions = DEFAULT_MAP_QUESTIONS;
     if (!Array.isArray(parsed.exams) || parsed.exams.length === 0) parsed.exams = DEFAULT_EXAMS;
     if (!Array.isArray(parsed.submissions)) parsed.submissions = [];
@@ -935,9 +1071,13 @@ function switchLoginRole(role) {
   document.getElementById('adminLoginForm').classList.toggle('hidden', role !== 'admin');
 }
 
-function loginStudent() {
+async function loginStudent() {
   const code = document.getElementById('studentCodeInput').value.trim().toUpperCase();
   if (!code) return showToast('أدخل كود الطالب أولاً', 'error');
+  if (isCloudEnabled()) {
+    showToast('جاري التحقق من الكود...');
+    await syncFromCloud(true);
+  }
   const st = state.students.find(s => s.code.toUpperCase() === code);
   if (!st) return showToast('كود الطالب غير صحيح – تواصل مع أ/ هشام سالم', 'error');
   currentUser = { role: 'student', student: st };
@@ -945,8 +1085,12 @@ function loginStudent() {
   openStudentApp();
 }
 
-function loginAdmin() {
+async function loginAdmin() {
   const pass = document.getElementById('adminPassInput').value.trim();
+  if (isCloudEnabled()) {
+    showToast('جاري الاتصال بلوحة التحكم...');
+    await syncFromCloud(true);
+  }
   if (pass !== state.adminPass) return showToast('كلمة المرور غير صحيحة', 'error');
   currentUser = { role: 'admin' };
   document.getElementById('adminPassInput').value = '';
@@ -954,6 +1098,7 @@ function loginAdmin() {
 }
 
 function logout() {
+  clearInterval(window._adminSyncInterval);
   currentUser = null;
   destroyQuizMap();
   destroyExamMap();
@@ -981,7 +1126,7 @@ function switchStudentTab(tab) {
     document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
     document.getElementById('student' + t.charAt(0).toUpperCase() + t.slice(1) + 'View').classList.toggle('hidden', t !== tab);
   });
-  if (tab === 'exams') renderExamsList();
+  if (tab === 'exams') { renderExamsList(); if (isCloudEnabled()) syncFromCloud(true).then(() => renderExamsList()); }
   if (tab === 'maps' && quizMapInstance) setTimeout(() => quizMapInstance.invalidateSize(), 150);
 }
 
@@ -1151,19 +1296,29 @@ function finishMapQuiz() {
   const total = mapQuizQueue.length;
   const pct = Math.round((mapQuizScore / total) * 100);
   if (currentUser && currentUser.role === 'student') {
-    state.mapResults.unshift({
-      id: 'mr_' + Date.now(),
+    const mr = {
+      id: 'mr_' + Date.now() + '_' + Math.floor(Math.random()*1000),
       studentCode: currentUser.student.code,
       studentName: currentUser.student.name,
       continentName: CONTINENTS[activeContinentId].name,
       score: mapQuizScore,
       total,
       date: new Date().toISOString()
-    });
+    };
+    state.mapResults.unshift(mr);
     saveState();
+    fbRequest('mapResults/' + mr.id, 'PUT', mr).catch(() => {});
   }
   document.getElementById('mapQuizView').classList.add('hidden');
   document.getElementById('mapSummaryView').classList.remove('hidden');
+  window._lastMapSummary = {
+    studentName: currentUser && currentUser.student ? currentUser.student.name : 'طالب',
+    studentCode: currentUser && currentUser.student ? currentUser.student.code : '',
+    continentName: CONTINENTS[activeContinentId].name,
+    score: mapQuizScore,
+    total,
+    pct
+  };
   document.getElementById('mapSummaryText').innerHTML = `حصلت على <strong>${mapQuizScore} من ${total}</strong> (${pct}%) في ${esc(CONTINENTS[activeContinentId].name)}.`;
 }
 
@@ -1446,7 +1601,7 @@ function submitActiveExam() {
 
   const finalScore = autoObjScore + autoEssayScore;
   const sub = {
-    id: 'sub_' + Date.now(),
+    id: 'sub_' + Date.now() + '_' + Math.floor(Math.random()*1000),
     examId: activeExam.id,
     examTitle: activeExam.title,
     studentCode: currentUser.student.code,
@@ -1462,13 +1617,18 @@ function submitActiveExam() {
   };
   state.submissions.unshift(sub);
   saveState();
+  fbRequest('submissions/' + sub.id, 'PUT', sub).catch(() => {
+    showToast('تم الحفظ محلياً – تعذر الإرسال للسحابة، تحقق من الإنترنت', 'error');
+  });
 
   const banner = document.getElementById('examResultBanner');
   banner.classList.remove('hidden');
+  window._lastExamSubmission = sub;
   banner.innerHTML = `
-    <h3 style="font-size:21px;color:#166534;margin-bottom:6px;">🎉 تم تسليم الامتحان وحفظه للمراجعة بنجاح!</h3>
+    <h3 style="font-size:21px;color:#166534;margin-bottom:6px;">🎉 تم تسليم الامتحان بنجاح!</h3>
     <p style="font-size:17px;font-weight:900;">الدرجة المبدئية: ${finalScore} من ${totalMarks} (${Math.round((finalScore/totalMarks)*100)}%)</p>
-    <p style="font-size:13.5px;color:#15803d;margin-top:4px;">تم حفظ إجاباتك المقالية في لوحة أ/ هشام سالم لمراجعتها واعتماد الدرجة النهائية. يمكنك مراجعة الإجابات النموذجية بالأعلى.</p>
+    <p style="font-size:13.5px;color:#15803d;margin-top:4px;margin-bottom:14px;">يمكنك مراجعة الإجابات النموذجية بالأعلى، وإرسال نتيجتك الآن إلى أ/ هشام سالم على واتساب.</p>
+    <button class="btn-success" style="padding:11px 22px;font-size:15px;" onclick="sendLastExamToWhatsApp()">📲 إرسال النتيجة لأ/ هشام على واتساب</button>
   `;
   banner.scrollIntoView({ behavior: 'smooth' });
   showToast('تم تسليم الامتحان بنجاح', 'success');
@@ -1522,7 +1682,16 @@ function openAdminApp() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('studentApp').classList.add('hidden');
   document.getElementById('adminApp').classList.remove('hidden');
+  updateCloudBadge();
   renderAdminAll();
+  clearInterval(window._adminSyncInterval);
+  if (isCloudEnabled()) {
+    window._adminSyncInterval = setInterval(() => {
+      if (currentUser && currentUser.role === 'admin') {
+        syncFromCloud(true).then(() => renderAdminAll());
+      }
+    }, 30000);
+  }
 }
 
 function renderAdminAll() {
@@ -1560,8 +1729,12 @@ function addStudent() {
   if (state.students.some(s => s.code.toUpperCase() === code)) {
     return showToast('هذا الكود مستخدم بالفعل لطالب آخر', 'error');
   }
-  state.students.unshift({ id: 'st_' + Date.now(), name, code, createdAt: new Date().toISOString() });
+  const newSt = { id: 'st_' + Date.now(), name, code, createdAt: new Date().toISOString() };
+  state.students.unshift(newSt);
   saveState();
+  fbRequest('students/' + fbKey(code), 'PUT', newSt).catch(() => {
+    showToast('تم الحفظ محلياً – تعذر الرفع لـ Firebase', 'error');
+  });
   document.getElementById('newStudentName').value = '';
   document.getElementById('newStudentCode').value = '';
   renderAdminAll();
@@ -1570,8 +1743,10 @@ function addStudent() {
 
 function deleteStudent(id) {
   if (!confirm('هل تريد حذف هذا الطالب؟')) return;
+  const target = state.students.find(s => s.id === id);
   state.students = state.students.filter(s => s.id !== id);
   saveState();
+  if (target) fbRequest('students/' + fbKey(target.code), 'DELETE').catch(() => {});
   renderAdminAll();
   showToast('تم حذف الطالب');
 }
@@ -1628,6 +1803,7 @@ function toggleExamLock(examId) {
   exam.locked = !exam.locked;
   if (!exam.locked) exam.unlockAt = '';
   saveState();
+  fbRequest('examsMeta/' + exam.id, 'PUT', { locked: exam.locked, unlockAt: exam.unlockAt || '' }).catch(() => {});
   renderAdminExams();
   showToast(exam.locked ? 'تم قفل الامتحان' : 'تم فتح الامتحان للطلاب', 'success');
 }
@@ -1639,6 +1815,7 @@ function saveExamSchedule(examId) {
   exam.unlockAt = val;
   if (val) exam.locked = true;
   saveState();
+  fbRequest('examsMeta/' + exam.id, 'PUT', { locked: exam.locked, unlockAt: exam.unlockAt || '' }).catch(() => {});
   renderAdminExams();
   showToast(val ? 'تم حفظ موعد الفتح التلقائي بنجاح' : 'تم إلغاء الجدولة', 'success');
 }
@@ -1695,6 +1872,7 @@ function approveSubmission(subId) {
   sub.teacherNote = document.getElementById('note_' + sub.id).value.trim();
   sub.reviewed = true;
   saveState();
+  fbRequest('submissions/' + sub.id, 'PUT', sub).catch(() => {});
   renderAdminAll();
   showToast('تم اعتماد الدرجة النهائية للطالب بنجاح', 'success');
 }
@@ -1749,6 +1927,7 @@ function changeAdminPassword() {
   if (p.length < 4) return showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error');
   state.adminPass = p;
   saveState();
+  fbRequest('config', 'PATCH', { adminPass: p }).catch(() => {});
   document.getElementById('newAdminPass').value = '';
   showToast('تم تغيير كلمة مرور المدرس بنجاح', 'success');
 }
@@ -1772,6 +1951,27 @@ function importBackup(ev) {
       if (!data.adminPass || !Array.isArray(data.exams)) throw new Error('invalid');
       state = data;
       saveState();
+      if (isCloudEnabled()) {
+        const studentsObj = {};
+        (state.students || []).forEach(s => { studentsObj[fbKey(s.code)] = s; });
+        const examsMetaObj = {};
+        (state.exams || []).forEach(e => { examsMetaObj[e.id] = { locked: !!e.locked, unlockAt: e.unlockAt || '' }; });
+        const subsObj = {};
+        (state.submissions || []).forEach(s => { subsObj[s.id] = s; });
+        const mapsObj = {};
+        (state.mapResults || []).forEach(m => { mapsObj[m.id] = m; });
+        fetch(`${getCloudUrl()}/platform.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            config: { adminPass: state.adminPass },
+            students: studentsObj,
+            examsMeta: examsMetaObj,
+            submissions: subsObj,
+            mapResults: mapsObj
+          })
+        }).catch(() => {});
+      }
       renderAdminAll();
       showToast('تم استيراد البيانات بنجاح', 'success');
     } catch(e) {
@@ -1780,6 +1980,41 @@ function importBackup(ev) {
   };
   reader.readAsText(file);
 }
+
+
+function sendLastExamToWhatsApp() {
+  const s = window._lastExamSubmission;
+  if (!s) return;
+  const pct = Math.round((s.finalScore / s.totalMarks) * 100);
+  let msg = `السلام عليكم أ/ هشام سالم\n`;
+  msg += `📝 نتيجة امتحان على المنصة\n`;
+  msg += `👤 الطالب: ${s.studentName} (${s.studentCode})\n`;
+  msg += `📚 الامتحان: ${s.examTitle}\n`;
+  msg += `✅ الدرجة المبدئية: ${s.finalScore} من ${s.totalMarks} (${pct}%)\n`;
+  msg += `• الموضوعي والخريطة: ${s.objScore}\n`;
+  msg += `• المقالي (تقييم مبدئي): ${s.essayScore}\n`;
+  if (s.essayDetails && s.essayDetails.length) {
+    msg += `\n✍️ ملخص الإجابات المقالية:\n`;
+    s.essayDetails.slice(0, 8).forEach((ed, i) => {
+      const shortAns = (ed.studentAnswer || 'لم يجب').slice(0, 90);
+      msg += `${i+1}- ${shortAns}\n`;
+    });
+  }
+  openWhatsAppWithText(msg);
+}
+
+function sendLastMapToWhatsApp() {
+  const m = window._lastMapSummary;
+  if (!m) return;
+  const msg = `السلام عليكم أ/ هشام سالم\n🗺️ نتيجة تدريب الخريطة التفاعلية\n👤 الطالب: ${m.studentName} (${m.studentCode})\n🌍 القارة: ${m.continentName}\n🏆 الدرجة: ${m.score} من ${m.total} (${m.pct}%)`;
+  openWhatsAppWithText(msg);
+}
+
+// مزامنة تلقائية عند فتح المنصة
+window.addEventListener('DOMContentLoaded', () => {
+  updateCloudBadge();
+  if (isCloudEnabled()) syncFromCloud(true);
+});
 </script>
 </body>
 </html>
