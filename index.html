@@ -527,86 +527,107 @@ const CONTINENTS = {
   }
 };
 
-// ==================== 73 MAP QUESTIONS ====================
+// ==================== 73 MAP QUESTIONS (TYPED FOR SAME-TYPE CHOICES) ====================
+const MAP_TYPE_POOLS = {
+  ocean: ['المحيط القطبي الشمالي', 'المحيط الأطلنطي', 'المحيط الهادي', 'المحيط الهندي'],
+  gulf: ['خليج هدسن', 'خليج المكسيك', 'خليج سان جورج', 'الخليج الأسترالي الكبير'],
+  sea: ['البحر الكاريبي', 'بحر أرافورا', 'بحر تيمور', 'بحر المرجان'],
+  strait: ['مضيق برنج', 'مضيق ماجلان', 'مضيق باس', 'مضيق توريس'],
+  canal: ['قناة بنما', 'قناة السويس', 'قناة إيري', 'قناة كيل'],
+  mountain: ['جبال روكي', 'جبال الأبلاش', 'جبال الإنديز', 'جبال الحاجز الكبير'],
+  plateau: ['هضبة لبرادور', 'هضبة البرازيل', 'هضبة غرب أستراليا', 'هضبة بتاجونيا', 'هضبة المكسيك'],
+  plain: ['السهول الوسطى', 'سهول الأمازون', 'سهول البمباس', 'سهول مري ودارلنج'],
+  island: ['جزيرة جرينلاند', 'جزر فوكلاند', 'جزيرة تسمانيا', 'جزر نيوزيلندا', 'جزيرة نيوغينيا'],
+  river: ['نهر المسيسيبي', 'نهر الأمازون', 'نهر مري', 'نهر دارلنج'],
+  lake: ['بحيرة سوبيريور', 'بحيرة ميتشجن', 'بحيرة تيتكاكا', 'بحيرة أونتاريو', 'بحيرة إيري', 'بحيرة هورن'],
+  forest: ['الغابات المدارية المطيرة', 'الغابات الموسمية', 'غابات البحر المتوسط', 'الغابات النفضية', 'الغابات الصنوبرية (المخروطية)'],
+  grassland: ['حشائش السافانا', 'حشائش البراري والإستبس', 'حشائش التندرا', 'الحشائش الصحراوية'],
+  desert_sys: ['الصحاري الحارة والمعتدلة', 'الصحاري الباردة (الجليدية)', 'الصحاري المعتدلة', 'الصحاري الجبلية'],
+  desert_name: ['صحراء أتاكاما', 'صحراء أريزونا', 'صحراء بتاجونيا', 'صحراء فيكتوريا الكبرى'],
+  coral: ['حاجز بليز المرجاني', 'الحاجز المرجاني العظيم', 'شعاب البحر الكاريبي المرجانية', 'شعاب جزر البهاما المرجانية'],
+  mangrove: ['سواحل فلوريدا', 'مصب نهر الأمازون', 'سواحل جزر البحر الكاريبي', 'السواحل الشمالية لأستراليا'],
+  civilization: ['حضارة المايا', 'حضارة الإنكا', 'حضارة الأزتك', 'الحضارة المصرية القديمة']
+};
+
 const DEFAULT_MAP_QUESTIONS = [
   // NORTH AMERICA (29)
-  { id:'na1', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط القطبي الشمالي', lat:77.5, lng:-105 },
-  { id:'na2', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الأطلنطي', lat:38, lng:-58 },
-  { id:'na3', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:35, lng:-138 },
-  { id:'na4', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج هدسن', lat:60, lng:-85 },
-  { id:'na5', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج المكسيك', lat:25, lng:-90 },
-  { id:'na6', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى البحر ......', answer:'البحر الكاريبي', lat:15.5, lng:-75 },
-  { id:'na7', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى مضيق ......', answer:'مضيق برنج', lat:65.7, lng:-168.5 },
-  { id:'na8', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى قناة ......', answer:'قناة بنما', lat:9.1, lng:-79.7 },
-  { id:'na9', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال روكي', lat:46, lng:-112 },
-  { id:'na10', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الأبلاش', lat:37.5, lng:-80.5 },
-  { id:'na11', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة لبرادور', lat:54, lng:-66 },
-  { id:'na12', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى السهول ......', answer:'السهول الوسطى', lat:42, lng:-98 },
-  { id:'na13', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة جرينلاند', lat:72, lng:-42 },
-  { id:'na14', continent:'na', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر المسيسيبي', lat:35, lng:-90.5 },
-  { id:'na15', continent:'na', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة سوبيريور', lat:47.7, lng:-87.5 },
-  { id:'na16', continent:'na', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة ميتشجن', lat:44, lng:-87 },
-  { id:'na17', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة', lat:15.5, lng:-86.5 },
-  { id:'na18', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية', lat:19, lng:-100 },
-  { id:'na19', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط (كاليفورنيا)', lat:36.5, lng:-120.5 },
-  { id:'na20', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية', lat:41, lng:-76 },
-  { id:'na21', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الصنوبرية (المخروطية)', lat:58, lng:-110 },
-  { id:'na22', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا', lat:17.5, lng:-93 },
-  { id:'na23', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش البراري والإستبس', lat:44, lng:-101 },
-  { id:'na24', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش التندرا (شمال كندا وألاسكا)', lat:68, lng:-135 },
-  { id:'na25', continent:'na', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الحارة والمعتدلة', lat:33, lng:-112 },
-  { id:'na26', continent:'na', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الباردة (جرينلاند)', lat:75, lng:-40 },
-  { id:'na27', continent:'na', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام الشعاب المرجانية ......', answer:'حاجز بليز المرجاني', lat:17.2, lng:-87.8 },
-  { id:'na28', continent:'na', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام المانجروف بسواحل ......', answer:'سواحل فلوريدا', lat:25.8, lng:-81.2 },
-  { id:'na29', continent:'na', cat:'حضارات قديمة', prompt:'يشير السهم إلى موقع قيام حضارة ......', answer:'حضارة المايا', lat:18.5, lng:-89.5 },
+  { id:'na1', continent:'na', type:'ocean', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط القطبي الشمالي', lat:77.5, lng:-105 },
+  { id:'na2', continent:'na', type:'ocean', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الأطلنطي', lat:38, lng:-58 },
+  { id:'na3', continent:'na', type:'ocean', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:35, lng:-138 },
+  { id:'na4', continent:'na', type:'gulf', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج هدسن', lat:60, lng:-85 },
+  { id:'na5', continent:'na', type:'gulf', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج المكسيك', lat:25, lng:-90 },
+  { id:'na6', continent:'na', type:'sea', cat:'مسطحات مائية', prompt:'يشير السهم إلى البحر ......', answer:'البحر الكاريبي', lat:15.5, lng:-75 },
+  { id:'na7', continent:'na', type:'strait', cat:'مسطحات مائية', prompt:'يشير السهم إلى مضيق ......', answer:'مضيق برنج', lat:65.7, lng:-168.5 },
+  { id:'na8', continent:'na', type:'canal', cat:'مسطحات مائية', prompt:'يشير السهم إلى قناة ......', answer:'قناة بنما', lat:9.1, lng:-79.7 },
+  { id:'na9', continent:'na', type:'mountain', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال روكي', lat:46, lng:-112 },
+  { id:'na10', continent:'na', type:'mountain', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الأبلاش', lat:37.5, lng:-80.5 },
+  { id:'na11', continent:'na', type:'plateau', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة لبرادور', lat:54, lng:-66 },
+  { id:'na12', continent:'na', type:'plain', cat:'تضاريس وجزر', prompt:'يشير السهم إلى سهول ......', answer:'السهول الوسطى', lat:42, lng:-98 },
+  { id:'na13', continent:'na', type:'island', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة جرينلاند', lat:72, lng:-42 },
+  { id:'na14', continent:'na', type:'river', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر المسيسيبي', lat:35, lng:-90.5 },
+  { id:'na15', continent:'na', type:'lake', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة سوبيريور', lat:47.7, lng:-87.5 },
+  { id:'na16', continent:'na', type:'lake', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة ميتشجن', lat:44, lng:-87 },
+  { id:'na17', continent:'na', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة', lat:15.5, lng:-86.5 },
+  { id:'na18', continent:'na', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية', lat:19, lng:-100 },
+  { id:'na19', continent:'na', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط', lat:36.5, lng:-120.5 },
+  { id:'na20', continent:'na', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية', lat:41, lng:-76 },
+  { id:'na21', continent:'na', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الصنوبرية (المخروطية)', lat:58, lng:-110 },
+  { id:'na22', continent:'na', type:'grassland', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا', lat:17.5, lng:-93 },
+  { id:'na23', continent:'na', type:'grassland', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش البراري والإستبس', lat:44, lng:-101 },
+  { id:'na24', continent:'na', type:'grassland', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش التندرا', lat:68, lng:-135 },
+  { id:'na25', continent:'na', type:'desert_sys', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الحارة والمعتدلة', lat:33, lng:-112 },
+  { id:'na26', continent:'na', type:'desert_sys', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الباردة (الجليدية)', lat:75, lng:-40 },
+  { id:'na27', continent:'na', type:'coral', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام الشعاب المرجانية ......', answer:'حاجز بليز المرجاني', lat:17.2, lng:-87.8 },
+  { id:'na28', continent:'na', type:'mangrove', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام المانجروف عند ......', answer:'سواحل فلوريدا', lat:25.8, lng:-81.2 },
+  { id:'na29', continent:'na', type:'civilization', cat:'حضارات قديمة', prompt:'يشير السهم إلى موقع قيام حضارة ......', answer:'حضارة المايا', lat:18.5, lng:-89.5 },
 
   // SOUTH AMERICA (22)
-  { id:'sa1', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى البحر ......', answer:'البحر الكاريبي', lat:12.5, lng:-72 },
-  { id:'sa2', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الأطلنطي', lat:-22, lng:-36 },
-  { id:'sa3', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:-20, lng:-80 },
-  { id:'sa4', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى مضيق ......', answer:'مضيق ماجلان', lat:-53.5, lng:-70.5 },
-  { id:'sa5', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج سان جورج', lat:-46, lng:-66.5 },
-  { id:'sa6', continent:'sa', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الإنديز', lat:-22, lng:-68.5 },
-  { id:'sa7', continent:'sa', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة البرازيل', lat:-15, lng:-46 },
-  { id:'sa8', continent:'sa', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزر ......', answer:'جزر فوكلاند', lat:-51.8, lng:-59 },
-  { id:'sa9', continent:'sa', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر وسهول ......', answer:'نهر الأمازون', lat:-3.2, lng:-60 },
-  { id:'sa10', continent:'sa', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة تيتكاكا', lat:-15.8, lng:-69.3 },
-  { id:'sa11', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة (الأمازون)', lat:-4, lng:-64 },
-  { id:'sa12', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية (شرق البرازيل)', lat:-13, lng:-40 },
-  { id:'sa13', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط (وسط شيلي)', lat:-33.5, lng:-71 },
-  { id:'sa14', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية (جنوب شيلي)', lat:-42, lng:-73 },
-  { id:'sa15', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الصنوبرية (أقصى جنوب الإنديز)', lat:-50, lng:-73.5 },
-  { id:'sa16', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا (هضبة البرازيل)', lat:-12, lng:-48 },
-  { id:'sa17', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'الحشائش المعتدلة (الإستبس)', lat:-35, lng:-60 },
-  { id:'sa18', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش التندرا (سفوح الإنديز)', lat:-30, lng:-70 },
-  { id:'sa19', continent:'sa', cat:'صحاري وبحرية', prompt:'يشير السهم إلى صحراء ......', answer:'صحراء أتاكاما (صحاري حارة ومعتدلة)', lat:-24, lng:-69.5 },
-  { id:'sa20', continent:'sa', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري المعتدلة (جنوب القارة)', lat:-44, lng:-69 },
-  { id:'sa21', continent:'sa', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام المانجروف عند ......', answer:'مصب نهر الأمازون', lat:-0.5, lng:-49 },
-  { id:'sa22', continent:'sa', cat:'حضارات قديمة', prompt:'يشير السهم إلى موقع قيام حضارة ......', answer:'حضارة الإنكا', lat:-13.5, lng:-72 },
+  { id:'sa1', continent:'sa', type:'sea', cat:'مسطحات مائية', prompt:'يشير السهم إلى البحر ......', answer:'البحر الكاريبي', lat:12.5, lng:-72 },
+  { id:'sa2', continent:'sa', type:'ocean', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الأطلنطي', lat:-22, lng:-36 },
+  { id:'sa3', continent:'sa', type:'ocean', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:-20, lng:-80 },
+  { id:'sa4', continent:'sa', type:'strait', cat:'مسطحات مائية', prompt:'يشير السهم إلى مضيق ......', answer:'مضيق ماجلان', lat:-53.5, lng:-70.5 },
+  { id:'sa5', continent:'sa', type:'gulf', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج سان جورج', lat:-46, lng:-66.5 },
+  { id:'sa6', continent:'sa', type:'mountain', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الإنديز', lat:-22, lng:-68.5 },
+  { id:'sa7', continent:'sa', type:'plateau', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة البرازيل', lat:-15, lng:-46 },
+  { id:'sa8', continent:'sa', type:'island', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزر ......', answer:'جزر فوكلاند', lat:-51.8, lng:-59 },
+  { id:'sa9', continent:'sa', type:'river', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر الأمازون', lat:-3.2, lng:-60 },
+  { id:'sa10', continent:'sa', type:'lake', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة تيتكاكا', lat:-15.8, lng:-69.3 },
+  { id:'sa11', continent:'sa', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة', lat:-4, lng:-64 },
+  { id:'sa12', continent:'sa', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية', lat:-13, lng:-40 },
+  { id:'sa13', continent:'sa', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط', lat:-33.5, lng:-71 },
+  { id:'sa14', continent:'sa', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية', lat:-42, lng:-73 },
+  { id:'sa15', continent:'sa', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الصنوبرية (المخروطية)', lat:-50, lng:-73.5 },
+  { id:'sa16', continent:'sa', type:'grassland', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا', lat:-12, lng:-48 },
+  { id:'sa17', continent:'sa', type:'grassland', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش البراري والإستبس', lat:-35, lng:-60 },
+  { id:'sa18', continent:'sa', type:'grassland', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش التندرا', lat:-30, lng:-70 },
+  { id:'sa19', continent:'sa', type:'desert_name', cat:'صحاري وبحرية', prompt:'يشير السهم إلى صحراء ......', answer:'صحراء أتاكاما', lat:-24, lng:-69.5 },
+  { id:'sa20', continent:'sa', type:'desert_sys', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري المعتدلة', lat:-44, lng:-69 },
+  { id:'sa21', continent:'sa', type:'mangrove', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام المانجروف عند ......', answer:'مصب نهر الأمازون', lat:-0.5, lng:-49 },
+  { id:'sa22', continent:'sa', type:'civilization', cat:'حضارات قديمة', prompt:'يشير السهم إلى موقع قيام حضارة ......', answer:'حضارة الإنكا', lat:-13.5, lng:-72 },
 
   // AUSTRALIA (22)
-  { id:'au1', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر أرافورا', lat:-9.5, lng:135 },
-  { id:'au2', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر تيمور', lat:-11, lng:126 },
-  { id:'au3', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:-26, lng:160 },
-  { id:'au4', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهندي', lat:-28, lng:108 },
-  { id:'au5', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى الخليج ......', answer:'الخليج الأسترالي الكبير', lat:-33.5, lng:130 },
-  { id:'au6', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الحاجز الكبير', lat:-31, lng:151 },
-  { id:'au7', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة غرب أستراليا', lat:-25, lng:123 },
-  { id:'au8', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة تسمانيا', lat:-42, lng:146.5 },
-  { id:'au9', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرتي ......', answer:'نيوزيلندا', lat:-42, lng:172 },
-  { id:'au10', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة نيوغينيا', lat:-6, lng:143 },
-  { id:'au11', continent:'au', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر مري', lat:-35.2, lng:143 },
-  { id:'au12', continent:'au', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر دارلنج', lat:-31.5, lng:144 },
-  { id:'au13', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة (الشمال الشرقي)', lat:-17, lng:145.5 },
-  { id:'au14', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية (شمال أستراليا)', lat:-13.5, lng:132.5 },
-  { id:'au15', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط (الجنوب الغربي)', lat:-33.5, lng:116 },
-  { id:'au16', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية (الجنوب الشرقي)', lat:-37.5, lng:147 },
-  { id:'au17', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا (شمال القارة)', lat:-18, lng:134 },
-  { id:'au18', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'الحشائش المعتدلة (الأجزاء الداخلية)', lat:-30, lng:147 },
-  { id:'au19', continent:'au', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الحارة والمعتدلة', lat:-25, lng:130 },
-  { id:'au20', continent:'au', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام الشعاب المرجانية ......', answer:'الحاجز المرجاني العظيم', lat:-18.5, lng:147.8 },
-  { id:'au21', continent:'au', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'نظام المانجروف (السواحل الشمالية)', lat:-12.5, lng:136.5 },
-  { id:'au22', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر المرجان', lat:-16, lng:153 }
+  { id:'au1', continent:'au', type:'sea', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر أرافورا', lat:-9.5, lng:135 },
+  { id:'au2', continent:'au', type:'sea', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر تيمور', lat:-11, lng:126 },
+  { id:'au3', continent:'au', type:'ocean', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:-26, lng:160 },
+  { id:'au4', continent:'au', type:'ocean', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهندي', lat:-28, lng:108 },
+  { id:'au5', continent:'au', type:'gulf', cat:'مسطحات مائية', prompt:'يشير السهم إلى الخليج ......', answer:'الخليج الأسترالي الكبير', lat:-33.5, lng:130 },
+  { id:'au6', continent:'au', type:'mountain', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الحاجز الكبير', lat:-31, lng:151 },
+  { id:'au7', continent:'au', type:'plateau', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة غرب أستراليا', lat:-25, lng:123 },
+  { id:'au8', continent:'au', type:'island', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة تسمانيا', lat:-42, lng:146.5 },
+  { id:'au9', continent:'au', type:'island', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزر ......', answer:'جزر نيوزيلندا', lat:-42, lng:172 },
+  { id:'au10', continent:'au', type:'island', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة نيوغينيا', lat:-6, lng:143 },
+  { id:'au11', continent:'au', type:'river', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر مري', lat:-35.2, lng:143 },
+  { id:'au12', continent:'au', type:'river', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر دارلنج', lat:-31.5, lng:144 },
+  { id:'au13', continent:'au', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة', lat:-17, lng:145.5 },
+  { id:'au14', continent:'au', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية', lat:-13.5, lng:132.5 },
+  { id:'au15', continent:'au', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط', lat:-33.5, lng:116 },
+  { id:'au16', continent:'au', type:'forest', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية', lat:-37.5, lng:147 },
+  { id:'au17', continent:'au', type:'grassland', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا', lat:-18, lng:134 },
+  { id:'au18', continent:'au', type:'grassland', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش البراري والإستبس', lat:-30, lng:147 },
+  { id:'au19', continent:'au', type:'desert_sys', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الحارة والمعتدلة', lat:-25, lng:130 },
+  { id:'au20', continent:'au', type:'coral', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام الشعاب المرجانية ......', answer:'الحاجز المرجاني العظيم', lat:-18.5, lng:147.8 },
+  { id:'au21', continent:'au', type:'mangrove', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام المانجروف عند ......', answer:'السواحل الشمالية لأستراليا', lat:-12.5, lng:136.5 },
+  { id:'au22', continent:'au', type:'sea', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر المرجان', lat:-16, lng:153 }
 ];
 
 // ==================== DEFAULT EXAMS ====================
@@ -892,7 +913,7 @@ function loadState() {
     const parsed = JSON.parse(raw);
     if (!parsed.adminPass) parsed.adminPass = 'ADMIN2026';
     if (!Array.isArray(parsed.students)) parsed.students = [];
-    if (!Array.isArray(parsed.mapQuestions) || parsed.mapQuestions.length < 70) parsed.mapQuestions = DEFAULT_MAP_QUESTIONS;
+    if (!Array.isArray(parsed.mapQuestions) || parsed.mapQuestions.length < 70 || !parsed.mapQuestions[0].type) parsed.mapQuestions = DEFAULT_MAP_QUESTIONS;
     if (!Array.isArray(parsed.exams) || parsed.exams.length === 0) parsed.exams = DEFAULT_EXAMS;
     if (!Array.isArray(parsed.submissions)) parsed.submissions = [];
     if (!Array.isArray(parsed.mapResults)) parsed.mapResults = [];
@@ -1045,12 +1066,24 @@ function recenterQuizMap() {
 }
 
 function buildSmartMapChoices(q) {
-  const sameCat = state.mapQuestions.filter(x => x.continent === q.continent && x.cat === q.cat && x.answer !== q.answer);
-  const sameCont = state.mapQuestions.filter(x => x.continent === q.continent && x.answer !== q.answer);
-  const pool = [];
-  shuffleArr(sameCat).forEach(x => { if (!pool.includes(x.answer)) pool.push(x.answer); });
-  shuffleArr(sameCont).forEach(x => { if (pool.length < 3 && !pool.includes(x.answer)) pool.push(x.answer); });
-  return shuffleArr([q.answer, ...pool.slice(0, 3)]);
+  const typePool = (q.type && MAP_TYPE_POOLS[q.type]) ? MAP_TYPE_POOLS[q.type] : [];
+  const distractors = [];
+  shuffleArr(typePool).forEach(opt => {
+    if (opt !== q.answer && !distractors.includes(opt)) distractors.push(opt);
+  });
+  if (distractors.length < 3) {
+    const sameTypeQs = state.mapQuestions.filter(x => x.type === q.type && x.answer !== q.answer);
+    shuffleArr(sameTypeQs).forEach(x => {
+      if (distractors.length < 3 && !distractors.includes(x.answer)) distractors.push(x.answer);
+    });
+  }
+  if (distractors.length < 3) {
+    const sameCat = state.mapQuestions.filter(x => x.cat === q.cat && x.answer !== q.answer);
+    shuffleArr(sameCat).forEach(x => {
+      if (distractors.length < 3 && !distractors.includes(x.answer)) distractors.push(x.answer);
+    });
+  }
+  return shuffleArr([q.answer, ...distractors.slice(0, 3)]);
 }
 
 function renderCurrentMapQuestion() {
