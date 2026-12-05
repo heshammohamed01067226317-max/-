@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>منصة أ/ هشام سالم – الدراسات الاجتماعية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --primary-light: #ccfbf1;
+  --accent: #d97706;
+  --accent-light: #fef3c7;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --radius: 16px;
+  --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.65; }
+.hidden { display: none !important; }
+button { cursor: pointer; border: none; outline: none; transition: all .2s ease; font-weight: 700; }
+input, select, textarea { font-family: inherit; outline: none; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 15px; width: 100%; background: #fff; color: var(--text); }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,.12); }
+
+/* Toast */
+#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #0f172a; color: #fff; padding: 12px 24px; border-radius: 99px; font-weight: 700; font-size: 14px; z-index: 9999; opacity: 0; transition: all .3s ease; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: 90%; text-align: center; }
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+#toast.success { background: var(--success); }
+#toast.error { background: var(--danger); }
+
+/* Login Screen */
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0f172a 0%, #115e59 55%, #0f766e 100%); }
+.login-card { background: #fff; width: 100%; max-width: 440px; border-radius: 24px; padding: 32px 26px; box-shadow: 0 25px 60px rgba(0,0,0,.3); text-align: center; }
+.brand-badge { width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 20px; background: linear-gradient(135deg, var(--primary), #14b8a6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 34px; box-shadow: 0 10px 25px rgba(15,118,110,.3); }
+.login-card h1 { font-size: 23px; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+.login-card .sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+.role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 6px; border-radius: 14px; margin-bottom: 20px; }
+.role-tab { padding: 10px; border-radius: 10px; background: transparent; color: var(--muted); font-size: 14px; }
+.role-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; padding: 12px 20px; border-radius: 12px; font-size: 15px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn-secondary { background: #e2e8f0; color: var(--text); padding: 10px 16px; border-radius: 10px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-accent { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-danger { background: var(--danger); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; }
+.btn-success { background: var(--success); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; }
+.btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; width: auto; }
+
+/* Header */
+header.topbar { background: linear-gradient(135deg, #0f172a, #115e59); color: #fff; padding: 14px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,.15); }
+.topbar-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.topbar-brand { display: flex; align-items: center; gap: 10px; }
+.topbar-brand .logo { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.topbar-brand h2 { font-size: 17px; font-weight: 900; line-height: 1.2; }
+.topbar-brand small { font-size: 12px; opacity: .85; display: block; }
+.user-pill { display: flex; align-items: center; gap: 10px; }
+.user-badge { background: rgba(255,255,255,.14); padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+.btn-logout { background: rgba(239,68,68,.9); color: #fff; padding: 7px 14px; border-radius: 10px; font-size: 13px; }
+
+/* Container & Nav Tabs */
+.container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+.main-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.main-tab { background: #fff; border: 2px solid var(--border); padding: 15px 16px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 800; color: var(--text); box-shadow: var(--shadow); position: relative; }
+.main-tab.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+.tab-badge { background: var(--accent); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 800; }
+
+/* Cards */
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px; }
+.card-title { font-size: 18px; font-weight: 900; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+
+/* Continent Cards */
+.continent-card { background: #fff; border: 2px solid var(--border); border-radius: 18px; padding: 20px; cursor: pointer; transition: all .2s; display: flex; flex-direction: column; gap: 10px; }
+.continent-card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 12px 28px rgba(15,118,110,.12); }
+.continent-icon { font-size: 36px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--bg); color: var(--muted); }
+.pill.green { background: var(--success-bg); color: #166534; }
+.pill.amber { background: var(--accent-light); color: #92400e; }
+.pill.red { background: var(--danger-bg); color: #991b1b; }
+.pill.teal { background: var(--primary-light); color: var(--primary-dark); }
+
+/* Map Area */
+.map-shell { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid var(--border); background: #dbeafe; }
+#quizMap, .exam-map-box { width: 100%; height: 420px; z-index: 1; }
+@media (max-width: 640px) { #quizMap, .exam-map-box { height: 340px; } }
+.map-recenter-btn { position: absolute; top: 12px; left: 12px; z-index: 400; background: #fff; color: var(--primary-dark); border: 2px solid var(--primary); padding: 7px 13px; border-radius: 10px; font-size: 13px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.map-recenter-btn:hover { background: var(--primary); color: #fff; }
+.map-arrow-marker { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.map-arrow-badge { background: #dc2626; color: #fff; font-weight: 900; font-size: 14px; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 99px; border: 2.5px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+.map-arrow-tip { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 12px solid #dc2626; margin-top: -2px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+
+/* MCQ Choices */
+.choices-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 14px; }
+.choice-btn { background: #f8fafc; border: 2px solid var(--border); padding: 13px 16px; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--text); text-align: right; display: flex; align-items: center; gap: 10px; }
+.choice-btn:hover:not(:disabled) { border-color: var(--primary); background: #f0fdfa; }
+.choice-btn.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+.choice-btn.correct { border-color: var(--success); background: var(--success-bg); color: #166534; }
+.choice-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+.choice-letter { width: 28px; height: 28px; border-radius: 8px; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; flex-shrink: 0; }
+.choice-btn.selected .choice-letter, .choice-btn.correct .choice-letter { background: var(--primary); color: #fff; }
+.choice-btn.correct .choice-letter { background: var(--success); }
+.choice-btn.wrong .choice-letter { background: var(--danger); color: #fff; }
+
+/* Exam Styles */
+.sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.sub-tab { padding: 8px 16px; border-radius: 99px; background: #fff; border: 1.5px solid var(--border); color: var(--muted); font-size: 14px; }
+.sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.q-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.q-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.q-text { font-size: 15.5px; font-weight: 800; color: var(--text); }
+.model-answer-box { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: #ecfdf5; border: 1px solid #86efac; font-size: 14px; color: #14532d; }
+
+/* Malzamah / Study Guide */
+.guide-section { border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; background: #fff; }
+.guide-section h3 { color: var(--primary-dark); font-size: 18px; font-weight: 900; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; margin-bottom: 12px; }
+.guide-section h4 { color: #b45309; font-size: 15.5px; font-weight: 800; margin: 12px 0 6px; }
+.guide-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+.guide-table th, .guide-table td { border: 1px solid var(--border); padding: 9px 11px; text-align: right; vertical-align: top; }
+.guide-table th { background: var(--primary); color: #fff; font-weight: 800; }
+.guide-table tr:nth-child(even) td { background: #f8fafc; }
+.guide-list { padding-right: 20px; margin: 6px 0; }
+.guide-list li { margin-bottom: 5px; font-size: 14.5px; }
+.qa-item { background: #f8fafc; border-right: 4px solid var(--primary); padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 14.5px; }
+.qa-item strong { color: var(--primary-dark); }
+
+/* Tables */
+.data-table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data-table th, table.data-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: right; }
+table.data-table th { background: #f8fafc; color: var(--muted); font-weight: 800; }
+
+/* Stat boxes */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stat-box { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+.stat-box .num { font-size: 26px; font-weight: 900; color: var(--primary); }
+.stat-box .lbl { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+/* Print Styles for Malzamah */
+.print-header { display: none; }
+@media print {
+  body { background: #fff !important; }
+  header.topbar, .main-tabs, .no-print, #loginScreen, #adminApp, #studentMapsView, #studentExamsView { display: none !important; }
+  #studentApp, #studentGuideView { display: block !important; }
+  .container { max-width: 100%; padding: 0; }
+  .card, .guide-section { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+  .print-header { display: block !important; text-align: center; border-bottom: 3px solid #0f766e; padding-bottom: 12px; margin-bottom: 18px; }
+  .print-header h1 { font-size: 22px; color: #0f766e; }
+  .print-header p { font-size: 14px; color: #334155; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-badge">🌍</div>
+    <h1>منصة أ/ هشام سالم</h1>
+    <p class="sub">الدراسات الاجتماعية – الصف الثالث الإعدادي</p>
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tabRoleStudent" onclick="switchLoginRole('student')">🎓 دخول الطالب</button>
+      <button class="role-tab" id="tabRoleAdmin" onclick="switchLoginRole('admin')">👨‍🏫 لوحة المدرس</button>
+    </div>
+
+    <div id="studentLoginForm">
+      <div style="text-align:right;margin-bottom:14px;">
+        <label style="display:block;font-weight:700;font-size:14px;margin-bottom:6px;">كود الطالب</label>
+        <input type="text" id="studentCodeInput" placeholder="أدخل كود الدخول الخاص بك" autocomplete="off" onkeydown="if(event.key==='Enter')loginStudent()">
+      </div>
+      <button class="btn-primary" onclick="loginStudent()">تسجيل الدخول للمنصة</button>
+    </div>
+
+    <div id="adminLoginForm" class="hidden">
+      <div style="text-align:right;margin-bottom:14px;">
+        <label style="display:block;font-weight:700;font-size:14px;margin-bottom:6px;">كلمة مرور المدرس</label>
+        <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور" autocomplete="off" onkeydown="if(event.key==='Enter')loginAdmin()">
+      </div>
+      <button class="btn-primary" onclick="loginAdmin()">دخول لوحة التحكم</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== STUDENT APP ==================== -->
+<div id="studentApp" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <div class="logo">🌍</div>
+        <div>
+          <h2>أ/ هشام سالم – الدراسات الاجتماعية</h2>
+          <small>الصف الثالث الإعدادي • منصة تفاعلية متكاملة</small>
+        </div>
+      </div>
+      <div class="user-pill">
+        <span class="user-badge" id="studentNameBadge">طالب</span>
+        <button class="btn-logout" onclick="logout()">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="main-tabs no-print">
+      <button class="main-tab active" id="navMaps" onclick="switchStudentTab('maps')">🗺️ الخرائط التفاعلية</button>
+      <button class="main-tab" id="navExams" onclick="switchStudentTab('exams')">📝 الامتحانات والتقييمات</button>
+      <button class="main-tab" id="navGuide" onclick="switchStudentTab('guide')">📚 ملزمة المنهج الاحترافية <span class="tab-badge">شامل</span></button>
+    </div>
+
+    <!-- MAPS VIEW -->
+    <div id="studentMapsView">
+      <div id="continentSelectView">
+        <div class="card">
+          <div class="card-title">🗺️ اختر القارة لبدء التدريب التفاعلي على الخريطة</div>
+          <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">جميع الأسئلة بنظام <strong>اختر الإجابة الصحيحة</strong> مع خريطة مضبوطة على حدود القارة وسهم إشارة دقيق.</p>
+          <div class="grid-3" id="continentsGrid"></div>
+        </div>
+      </div>
+
+      <div id="mapQuizView" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h3 id="mapQuizTitle" style="font-size:18px;font-weight:900;"></h3>
+              <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;">
+                <span class="pill teal" id="mapQuizProgress">سؤال 1 / 1</span>
+                <span class="pill green" id="mapQuizScore">الدرجة: 0</span>
+                <span class="pill amber" id="mapQuizCategory">تصنيف</span>
+              </div>
+            </div>
+            <button class="btn-secondary btn-sm" onclick="exitMapQuiz()">↩ العودة للقارات</button>
+          </div>
+
+          <div class="map-shell">
+            <div id="quizMap"></div>
+            <button class="map-recenter-btn" onclick="recenterQuizMap()">🎯 توسيط القارة</button>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div id="mapQuestionPrompt" style="font-size:16.5px;font-weight:900;color:var(--text);"></div>
+            <div class="choices-grid" id="mapChoicesGrid"></div>
+            <div id="mapFeedbackBox" class="hidden" style="margin-top:14px;padding:12px 16px;border-radius:12px;font-weight:700;font-size:14.5px;"></div>
+            <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+              <button id="mapNextBtn" class="btn-primary btn-sm hidden" onclick="nextMapQuestion()">السؤال التالي ⬅</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mapSummaryView" class="hidden">
+        <div class="card" style="text-align:center;padding:34px 20px;">
+          <div style="font-size:52px;margin-bottom:8px;">🏆</div>
+          <h3 style="font-size:22px;font-weight:900;margin-bottom:8px;">أحسنت! أنهيت تدريب الخريطة</h3>
+          <p id="mapSummaryText" style="font-size:16px;color:var(--muted);margin-bottom:20px;"></p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" onclick="retryCurrentContinent()">🔄 إعادة التدريب</button>
+            <button class="btn-secondary btn-sm" onclick="exitMapQuiz()">🗺️ اختيار قارة أخرى</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXAMS VIEW -->
+    <div id="studentExamsView" class="hidden">
+      <div id="examsListView">
+        <div class="card">
+          <div class="card-title">📝 الامتحانات والتقييمات</div>
+          <div class="sub-tabs" id="examCategoryTabs">
+            <button class="sub-tab active" onclick="filterExams('all', this)">الكل</button>
+            <button class="sub-tab" onclick="filterExams('lesson', this)">امتحانات الدروس</button>
+            <button class="sub-tab" onclick="filterExams('unit', this)">امتحانات الوحدات</button>
+            <button class="sub-tab" onclick="filterExams('comprehensive', this)">الامتحانات الشاملة</button>
+          </div>
+          <div class="grid-2" id="examsCardsGrid"></div>
+        </div>
+      </div>
+
+      <div id="examRunnerView" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid var(--border);padding-bottom:14px;margin-bottom:18px;">
+            <div>
+              <h3 id="activeExamTitle" style="font-size:19px;font-weight:900;color:var(--primary-dark);"></h3>
+              <div style="display:flex;gap:8px;margin-top:5px;flex-wrap:wrap;">
+                <span class="pill teal" id="activeExamMarks"></span>
+                <span class="pill green">⏱ وقت مفتوح</span>
+              </div>
+            </div>
+            <button class="btn-secondary btn-sm" onclick="exitExamRunner()">↩ العودة للامتحانات</button>
+          </div>
+
+          <div id="examQuestionsContainer"></div>
+
+          <div id="examSubmitArea" style="margin-top:20px;text-align:center;">
+            <button class="btn-primary" style="max-width:360px;" onclick="submitActiveExam()">✅ تسليم الامتحان وعرض التصحيح الفوري</button>
+          </div>
+
+          <div id="examResultBanner" class="hidden" style="margin-top:20px;padding:20px;border-radius:16px;background:#ecfdf5;border:2px solid #16a34a;text-align:center;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUIDE / MALZAMAH VIEW -->
+    <div id="studentGuideView" class="hidden">
+      <div class="print-header">
+        <h1>ملزمة المنهج الاحترافية – الصف الثالث الإعدادي</h1>
+        <p>إعداد: أ/ هشام سالم – الدراسات الاجتماعية</p>
+      </div>
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <div class="card-title" style="margin-bottom:2px;">📚 ملزمة المنهج الاحترافية</div>
+            <p style="font-size:13.5px;color:var(--muted);">شرح منظم بنظام البوكليت وجداول مقارنات + بنك التميز (المفاهيم، بم تفسر، ما النتائج، دلل)</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-accent btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+            <button class="btn-secondary btn-sm hidden" id="backToAdminFromGuideBtn" onclick="returnToAdminFromGuide()">↩ العودة للوحة المدرس</button>
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <input type="text" id="guideSearchInput" placeholder="🔍 ابحث داخل الملزمة (مثال: قناة بنما، المايا، سوبيريور، التغير المناخي)..." oninput="renderGuide()">
+        </div>
+        <div class="sub-tabs" id="guideTabs"></div>
+      </div>
+      <div id="guideContentContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADMIN APP ==================== -->
+<div id="adminApp" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <div class="logo">👨‍🏫</div>
+        <div>
+          <h2>لوحة تحكم أ/ هشام سالم</h2>
+          <small>إدارة الطلاب • الامتحانات • التصحيح • الخرائط</small>
+        </div>
+      </div>
+      <div class="user-pill">
+        <button class="btn-accent btn-sm" onclick="previewGuideAsAdmin()">📚 معاينة الملزمة</button>
+        <button class="btn-logout" onclick="logout()">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats-row" id="adminStatsRow"></div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchAdminTab('students', this)">👥 الطلاب والأكواد</button>
+      <button class="sub-tab" onclick="switchAdminTab('submissions', this)">✍️ مراجعة الامتحانات</button>
+      <button class="sub-tab" onclick="switchAdminTab('exams', this)">📝 إدارة الامتحانات والقفل</button>
+      <button class="sub-tab" onclick="switchAdminTab('results', this)">📊 النتائج والتقارير</button>
+      <button class="sub-tab" onclick="switchAdminTab('settings', this)">⚙️ الإعدادات والنسخ الاحتياطي</button>
+    </div>
+
+    <!-- Admin: Students -->
+    <div id="adminTab_students" class="card">
+      <div class="card-title">👥 إضافة طالب جديد وإنشاء كود دخول</div>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div>
+          <label style="font-size:13px;font-weight:700;">اسم الطالب</label>
+          <input type="text" id="newStudentName" placeholder="مثال: أحمد محمد علي">
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:700;">كود مخصص (اختياري – يُنشأ تلقائياً لو فارغ)</label>
+          <input type="text" id="newStudentCode" placeholder="مثال: HS101">
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn-primary" onclick="addStudent()">➕ إضافة الطالب</button>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>اسم الطالب</th><th>كود الدخول</th><th>تاريخ الإضافة</th><th>إجراءات</th></tr></thead>
+          <tbody id="adminStudentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Admin: Submissions Review -->
+    <div id="adminTab_submissions" class="card hidden">
+      <div class="card-title">✍️ مراجعة إجابات الطلاب المقالية واعتماد الدرجات</div>
+      <div id="adminSubmissionsList"></div>
+    </div>
+
+    <!-- Admin: Exams Management -->
+    <div id="adminTab_exams" class="card hidden">
+      <div class="card-title">📝 التحكم في فتح وقفل الامتحانات وجدولتها</div>
+      <div id="adminExamsManager"></div>
+    </div>
+
+    <!-- Admin: Results & Reports -->
+    <div id="adminTab_results" class="card hidden">
+      <div class="card-title">📊 سجل نتائج الخرائط التفاعلية والامتحانات</div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>الطالب</th><th>النوع</th><th>الاختبار</th><th>الدرجة</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+          <tbody id="adminResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Admin: Settings -->
+    <div id="adminTab_settings" class="card hidden">
+      <div class="card-title">⚙️ إعدادات المنصة والنسخ الاحتياطي</div>
+      <div class="grid-2">
+        <div class="q-box">
+          <h4 style="margin-bottom:10px;">🔑 تغيير كلمة مرور المدرس</h4>
+          <input type="password" id="newAdminPass" placeholder="كلمة المرور الجديدة" style="margin-bottom:10px;">
+          <button class="btn-primary btn-sm" onclick="changeAdminPassword()">حفظ كلمة المرور</button>
+        </div>
+        <div class="q-box">
+          <h4 style="margin-bottom:10px;">💾 النسخ الاحتياطي للبيانات</h4>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">احفظ نسخة من بيانات الطلاب والأكواد والنتائج، أو استعدها في أي وقت.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-accent btn-sm" onclick="exportBackup()">⬇ تصدير نسخة JSON</button>
+            <label class="btn-secondary btn-sm" style="cursor:pointer;">
+              ⬆ استيراد نسخة
+              <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'hesham_platform_prod_v3';
+
+// ==================== HELPERS ====================
+function esc(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function normalizeArabic(text) {
+  return String(text || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[\u064B-\u065F]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+function showToast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.className = ''; }, 3000);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('تم النسخ: ' + text, 'success')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('تم النسخ: ' + text, 'success'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+function formatDateAr(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+  } catch(e) { return iso; }
+}
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ==================== CONTINENT BOUNDS ====================
+const CONTINENTS = {
+  na: {
+    id: 'na', name: 'قارة أمريكا الشمالية', icon: '🌎',
+    desc: 'الحدود والمسطحات المائية، التضاريس، البحيرات، النظم البيئية، وحضارة المايا',
+    bounds: [[7, -168], [82, -15]],
+    maxBounds: [[0, -178], [85, -5]],
+    minZoom: 2, maxZoom: 6
+  },
+  sa: {
+    id: 'sa', name: 'قارة أمريكا الجنوبية', icon: '🗺️',
+    desc: 'البحار والمضائق، الإنديز والبرازيل، الأمازون وتيتكاكا، النظم البيئية، وحضارة الإنكا',
+    bounds: [[-56, -84], [13, -33]],
+    maxBounds: [[-62, -95], [18, -25]],
+    minZoom: 2, maxZoom: 6
+  },
+  au: {
+    id: 'au', name: 'قارة أستراليا', icon: '🦘',
+    desc: 'البحار والخلجان، الحاجز الكبير وهضبة غرب أستراليا، مري ودارلنج، والنظم البيئية',
+    bounds: [[-46, 111], [-8, 179]],
+    maxBounds: [[-52, 102], [0, 185]],
+    minZoom: 3, maxZoom: 6
+  }
+};
+
+// ==================== 73 MAP QUESTIONS ====================
+const DEFAULT_MAP_QUESTIONS = [
+  // NORTH AMERICA (29)
+  { id:'na1', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط القطبي الشمالي', lat:77.5, lng:-105 },
+  { id:'na2', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الأطلنطي', lat:38, lng:-58 },
+  { id:'na3', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:35, lng:-138 },
+  { id:'na4', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج هدسن', lat:60, lng:-85 },
+  { id:'na5', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج المكسيك', lat:25, lng:-90 },
+  { id:'na6', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى البحر ......', answer:'البحر الكاريبي', lat:15.5, lng:-75 },
+  { id:'na7', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى مضيق ......', answer:'مضيق برنج', lat:65.7, lng:-168.5 },
+  { id:'na8', continent:'na', cat:'مسطحات مائية', prompt:'يشير السهم إلى قناة ......', answer:'قناة بنما', lat:9.1, lng:-79.7 },
+  { id:'na9', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال روكي', lat:46, lng:-112 },
+  { id:'na10', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الأبلاش', lat:37.5, lng:-80.5 },
+  { id:'na11', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة لبرادور', lat:54, lng:-66 },
+  { id:'na12', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى السهول ......', answer:'السهول الوسطى', lat:42, lng:-98 },
+  { id:'na13', continent:'na', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة جرينلاند', lat:72, lng:-42 },
+  { id:'na14', continent:'na', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر المسيسيبي', lat:35, lng:-90.5 },
+  { id:'na15', continent:'na', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة سوبيريور', lat:47.7, lng:-87.5 },
+  { id:'na16', continent:'na', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة ميتشجن', lat:44, lng:-87 },
+  { id:'na17', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة', lat:15.5, lng:-86.5 },
+  { id:'na18', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية', lat:19, lng:-100 },
+  { id:'na19', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط (كاليفورنيا)', lat:36.5, lng:-120.5 },
+  { id:'na20', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية', lat:41, lng:-76 },
+  { id:'na21', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الصنوبرية (المخروطية)', lat:58, lng:-110 },
+  { id:'na22', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا', lat:17.5, lng:-93 },
+  { id:'na23', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش البراري والإستبس', lat:44, lng:-101 },
+  { id:'na24', continent:'na', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش التندرا (شمال كندا وألاسكا)', lat:68, lng:-135 },
+  { id:'na25', continent:'na', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الحارة والمعتدلة', lat:33, lng:-112 },
+  { id:'na26', continent:'na', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الباردة (جرينلاند)', lat:75, lng:-40 },
+  { id:'na27', continent:'na', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام الشعاب المرجانية ......', answer:'حاجز بليز المرجاني', lat:17.2, lng:-87.8 },
+  { id:'na28', continent:'na', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام المانجروف بسواحل ......', answer:'سواحل فلوريدا', lat:25.8, lng:-81.2 },
+  { id:'na29', continent:'na', cat:'حضارات قديمة', prompt:'يشير السهم إلى موقع قيام حضارة ......', answer:'حضارة المايا', lat:18.5, lng:-89.5 },
+
+  // SOUTH AMERICA (22)
+  { id:'sa1', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى البحر ......', answer:'البحر الكاريبي', lat:12.5, lng:-72 },
+  { id:'sa2', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الأطلنطي', lat:-22, lng:-36 },
+  { id:'sa3', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:-20, lng:-80 },
+  { id:'sa4', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى مضيق ......', answer:'مضيق ماجلان', lat:-53.5, lng:-70.5 },
+  { id:'sa5', continent:'sa', cat:'مسطحات مائية', prompt:'يشير السهم إلى خليج ......', answer:'خليج سان جورج', lat:-46, lng:-66.5 },
+  { id:'sa6', continent:'sa', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الإنديز', lat:-22, lng:-68.5 },
+  { id:'sa7', continent:'sa', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة البرازيل', lat:-15, lng:-46 },
+  { id:'sa8', continent:'sa', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزر ......', answer:'جزر فوكلاند', lat:-51.8, lng:-59 },
+  { id:'sa9', continent:'sa', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر وسهول ......', answer:'نهر الأمازون', lat:-3.2, lng:-60 },
+  { id:'sa10', continent:'sa', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى بحيرة ......', answer:'بحيرة تيتكاكا', lat:-15.8, lng:-69.3 },
+  { id:'sa11', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة (الأمازون)', lat:-4, lng:-64 },
+  { id:'sa12', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية (شرق البرازيل)', lat:-13, lng:-40 },
+  { id:'sa13', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط (وسط شيلي)', lat:-33.5, lng:-71 },
+  { id:'sa14', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية (جنوب شيلي)', lat:-42, lng:-73 },
+  { id:'sa15', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الصنوبرية (أقصى جنوب الإنديز)', lat:-50, lng:-73.5 },
+  { id:'sa16', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا (هضبة البرازيل)', lat:-12, lng:-48 },
+  { id:'sa17', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'الحشائش المعتدلة (الإستبس)', lat:-35, lng:-60 },
+  { id:'sa18', continent:'sa', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش التندرا (سفوح الإنديز)', lat:-30, lng:-70 },
+  { id:'sa19', continent:'sa', cat:'صحاري وبحرية', prompt:'يشير السهم إلى صحراء ......', answer:'صحراء أتاكاما (صحاري حارة ومعتدلة)', lat:-24, lng:-69.5 },
+  { id:'sa20', continent:'sa', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري المعتدلة (جنوب القارة)', lat:-44, lng:-69 },
+  { id:'sa21', continent:'sa', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام المانجروف عند ......', answer:'مصب نهر الأمازون', lat:-0.5, lng:-49 },
+  { id:'sa22', continent:'sa', cat:'حضارات قديمة', prompt:'يشير السهم إلى موقع قيام حضارة ......', answer:'حضارة الإنكا', lat:-13.5, lng:-72 },
+
+  // AUSTRALIA (22)
+  { id:'au1', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر أرافورا', lat:-9.5, lng:135 },
+  { id:'au2', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر تيمور', lat:-11, lng:126 },
+  { id:'au3', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهادي', lat:-26, lng:160 },
+  { id:'au4', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى المحيط ......', answer:'المحيط الهندي', lat:-28, lng:108 },
+  { id:'au5', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى الخليج ......', answer:'الخليج الأسترالي الكبير', lat:-33.5, lng:130 },
+  { id:'au6', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جبال ......', answer:'جبال الحاجز الكبير', lat:-31, lng:151 },
+  { id:'au7', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى هضبة ......', answer:'هضبة غرب أستراليا', lat:-25, lng:123 },
+  { id:'au8', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة تسمانيا', lat:-42, lng:146.5 },
+  { id:'au9', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرتي ......', answer:'نيوزيلندا', lat:-42, lng:172 },
+  { id:'au10', continent:'au', cat:'تضاريس وجزر', prompt:'يشير السهم إلى جزيرة ......', answer:'جزيرة نيوغينيا', lat:-6, lng:143 },
+  { id:'au11', continent:'au', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر مري', lat:-35.2, lng:143 },
+  { id:'au12', continent:'au', cat:'أنهار وبحيرات', prompt:'يشير السهم إلى نهر ......', answer:'نهر دارلنج', lat:-31.5, lng:144 },
+  { id:'au13', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات المدارية المطيرة (الشمال الشرقي)', lat:-17, lng:145.5 },
+  { id:'au14', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات الموسمية (شمال أستراليا)', lat:-13.5, lng:132.5 },
+  { id:'au15', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام غابات ......', answer:'غابات البحر المتوسط (الجنوب الغربي)', lat:-33.5, lng:116 },
+  { id:'au16', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام الغابات ......', answer:'الغابات النفضية (الجنوب الشرقي)', lat:-37.5, lng:147 },
+  { id:'au17', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'حشائش السافانا (شمال القارة)', lat:-18, lng:134 },
+  { id:'au18', continent:'au', cat:'غابات وحشائش', prompt:'يشير السهم إلى نظام حشائش ......', answer:'الحشائش المعتدلة (الأجزاء الداخلية)', lat:-30, lng:147 },
+  { id:'au19', continent:'au', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'الصحاري الحارة والمعتدلة', lat:-25, lng:130 },
+  { id:'au20', continent:'au', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام الشعاب المرجانية ......', answer:'الحاجز المرجاني العظيم', lat:-18.5, lng:147.8 },
+  { id:'au21', continent:'au', cat:'صحاري وبحرية', prompt:'يشير السهم إلى نظام ......', answer:'نظام المانجروف (السواحل الشمالية)', lat:-12.5, lng:136.5 },
+  { id:'au22', continent:'au', cat:'مسطحات مائية', prompt:'يشير السهم إلى بحر ......', answer:'بحر المرجان', lat:-16, lng:153 }
+];
+
+// ==================== DEFAULT EXAMS ====================
+const DEFAULT_EXAMS = [
+  {
+    id: 'exam_unit1',
+    title: 'امتحان الوحدة الأولى – قارات العالم الجديد والحضارات والكشوف',
+    category: 'unit',
+    categoryLabel: 'امتحانات الوحدات',
+    locked: false,
+    unlockAt: '',
+    mapSection: {
+      title: 'السؤال الأول: أمامك خريطة لقارة أمريكا الشمالية، اختر مدلول الأرقام:',
+      continent: 'na',
+      points: [
+        { num: 1, prompt: 'رقم (1) يشير إلى نهر ......', lat: 35, lng: -90.5, answer: 'نهر المسيسيبي', options: ['نهر المسيسيبي', 'نهر الأمازون', 'نهر مري', 'نهر دارلنج'] },
+        { num: 2, prompt: 'رقم (2) يشير إلى جبال ......', lat: 46, lng: -112, answer: 'جبال روكي', options: ['جبال روكي', 'جبال الأبلاش', 'جبال الإنديز', 'جبال الحاجز الكبير'] },
+        { num: 3, prompt: 'رقم (3) يشير إلى جزيرة ......', lat: 72, lng: -42, answer: 'جزيرة جرينلاند', options: ['جزيرة جرينلاند', 'جزيرة تسمانيا', 'جزر فوكلاند', 'جزيرة نيوغينيا'] }
+      ]
+    },
+    mcq: [
+      { id:'u1_m1', q:'تُعد من أشهر جزر قارة أستراليا:', options:['تسمانيا','فوكلاند','البهاما','جرينلاند'], answer:'تسمانيا' },
+      { id:'u1_m2', q:'نشأت حضارة الإنكا بقارة أمريكا الجنوبية في جهتها:', options:['الشرقية','الغربية','الجنوبية','الشمالية'], answer:'الغربية' },
+      { id:'u1_m3', q:'سعى الأوروبيون للحصول على السلع من خلال الكشوف الجغرافية، ومنها:', options:['اليورانيوم','التوابل','الحديد','الخشب'], answer:'التوابل' },
+      { id:'u1_m4', q:'من المدن الأثرية مدينة ماتشو بيتشو، توجد بدولة:', options:['المكسيك','البرازيل','بيرو','الولايات المتحدة'], answer:'بيرو' },
+      { id:'u1_m5', q:'تُعد جبال الإنديز مخزناً عالمياً للنحاس و......', options:['الذهب','القصدير','الألومنيوم','اليورانيوم'], answer:'القصدير' }
+    ],
+    essay: [
+      { id:'u1_e1', type:'ما المقصود', q:'ما المقصود بالكشوف الجغرافية؟', model:'رحلات بحرية قام بها الأوروبيون بدأت في القرن الخامس عشر الميلادي لاكتشاف طرق بحرية جديدة ومناطق كانت مجهولة لهم من العالم.', keywords:['رحلات','بحرية','الاوروبيون','الخامس عشر','طرق','مجهولة'] },
+      { id:'u1_e2', type:'ما المقصود', q:'ما المقصود بالرقيق (تجارة الرقيق)؟', model:'عملية بيع وشراء البشر كعبيد واستغلالهم في العمل الإجباري وحرمانهم من حريتهم وحقوقهم.', keywords:['بيع','شراء','البشر','عبيد','اجباري','حريتهم'] },
+      { id:'u1_e3', type:'بم تفسر', q:'بم تفسر: اهتمام حضارة الإنكا ببناء الجسور المعلقة؟', model:'للتغلب على طبيعة بلادهم الجبلية وتسهيل التنقل والاتصال بين أجزاء إمبراطوريتهم.', keywords:['الجبلية','التنقل','الاتصال','الامبراطورية'] },
+      { id:'u1_e4', type:'بم تفسر', q:'بم تفسر: تعرض أعداد كبيرة من السكان الأصليين للأمريكتين للوفاة عند وصول الأوروبيين؟', model:'بسبب انتشار أمراض وأوبئة وافدة جاءت مع الأوروبيين كالجدري والإنفلونزا ولم تكن لديهم مناعة طبيعية ضدها، بالإضافة إلى عمليات الإبادة.', keywords:['امراض','اوبئة','الجدري','الانفلونزا','مناعة','ابادة'] },
+      { id:'u1_e5', type:'ما النتائج', q:'ما النتائج المترتبة على: اقتراب سلاسل الجبال الغربية من سواحل المحيط الهادي في أمريكا الشمالية؟', model:'أدى ذلك إلى ضيق معظم أجزاء السهول الساحلية المطلة على المحيط الهادي غرب القارة.', keywords:['ضيق','السهول','الساحلية','الهادي'] },
+      { id:'u1_e6', type:'ما النتائج', q:'ما النتائج المترتبة على: وجود نظام حكم مركزي قوي في حضارة الإنكا؟', model:'أسهم ذلك في الاستقرار والتوسع وجعلها أقوى إمبراطوريات أمريكا الجنوبية.', keywords:['الاستقرار','التوسع','اقوى','امبراطوريات'] },
+      { id:'u1_e7', type:'ماذا يحدث', q:'ماذا يحدث إذا لم تُحفر قناة بنما؟', model:'لم يتم الربط المباشر بين المحيطين الأطلنطي والهادي، واضطرت السفن إلى الالتفاف حول قارة أمريكا الجنوبية وقطع آلاف الكيلومترات الإضافية، مما يعيق تيسير التجارة العالمية.', keywords:['الاطلنطي','الهادي','الالتفاف','مسافة','التجارة'] },
+      { id:'u1_e8', type:'ماذا يحدث', q:'ماذا يحدث إذا لم يؤمن شعب حضارة المايا بالحياة الأخرى؟', model:'لم يهتموا بدفن ملوكهم وكهنتهم في أهرامات مع مجوهراتهم وأدواتهم لاستخدامها في الحياة الأخرى، ولم يدفن عامة الناس ممتلكاتهم الشخصية معهم.', keywords:['اهرامات','مجوهرات','ادوات','دفن','ممتلكات'] },
+      { id:'u1_e9', type:'ماذا يحدث', q:'ماذا يحدث إذا أهملت حضارة المايا علم الفلك؟', model:'لم يتمكنوا من رصد حركة النجوم والكواكب، ولم يطوروا نظاماً دقيقاً للتقويم يقسم السنة إلى 365 يوماً، ولم ينشئوا المراصد الفلكية.', keywords:['النجوم','الكواكب','التقويم','365','المراصد'] },
+      { id:'u1_e10', type:'دلل', q:'دلل على صحة العبارة: للكشوف الجغرافية نتائج علمية.', model:'حيث أسهمت في تطور علم الجغرافيا وإثبات كروية الأرض عملياً، ورسم خرائط أكثر دقة، والتعرف على أنواع جديدة من النباتات والحيوانات، ودراسة البيئات والشعوب الجديدة.', keywords:['الجغرافيا','كروية','خرائط','نباتات','حيوانات','بيئات'] },
+      { id:'u1_e11', type:'دلل', q:'دلل على صحة العبارة: اعتقد شعب حضارة المايا بتعدد الآلهة.', model:'حيث اعتقد شعب المايا أن لكل إله دوراً محدداً في حياتهم اليومية، فكان لديهم إله للمطر وإله للشمس.', keywords:['دور','المطر','الشمس','تعدد'] },
+      { id:'u1_e12', type:'وضح العلاقة', q:'وضح العلاقة بين الكشوف الجغرافية وتجارة الرقيق.', model:'بعد اكتشاف الأمريكتين خلال الكشوف الجغرافية أصبح الرقيق الإفريقي هو السلعة الأهم، حيث نقل الأوروبيون أعداداً كبيرة من الأفارقة قسراً للعمل في المزارع والمناجم بالمستعمرات الأوروبية.', keywords:['المزارع','المناجم','الافارقة','المستعمرات','السلعة'] },
+      { id:'u1_e13', type:'وضح العلاقة', q:'وضح العلاقة بين الصراعات والانقسامات الداخلية في أفريقيا والقوى الاستعمارية.', model:'استغلت القوى الاستعمارية الأوروبية الصراعات والانقسامات الداخلية في المجتمعات الإفريقية ومنعت قيام وحدات سياسية قوية؛ لضمان استمرار استغلال البشر والاستفادة من العمالة الرخيصة في المستعمرات.', keywords:['استغلت','منعت','وحدات','استغلال','العمالة','الرخيصة'] },
+      { id:'u1_e14', type:'ما العلاقة', q:'ما العلاقة بين هضبة لبرادور وإنتاج الطاقة النظيفة؟', model:'تجري فوق هضبة لبرادور أنهار صغيرة كثيرة الشلالات، مما ترتب عليه استخدامها في توليد الطاقة الكهرومائية (طاقة نظيفة).', keywords:['انهار','شلالات','توليد','الكهرومائية'] },
+      { id:'u1_e15', type:'حدد الدور', q:'حدد الدور الإيجابي لدولة إسبانيا في الكشوف الجغرافية.', model:'مول ملوك إسبانيا رحلة كريستوفر كولومبوس التي وصلت للأمريكتين، كما مولت رحلة ماجلان التي حققت أول رحلة بحرية حول العالم وأثبتت كروية الأرض.', keywords:['تمويل','كولومبوس','ماجلان','حول العالم'] },
+      { id:'u1_e16', type:'أوجه الشبه', q:'حدد وجه الشبه بين الكتابة في الحضارة المصرية القديمة وحضارة المايا.', model:'كلاهما استخدم الكتابة التصويرية التي تعتمد على مجموعة من الرموز لتسجيل تاريخها وأحداثها المهمة على جدران المعابد.', keywords:['التصويرية','رموز','تسجيل','المعابد'] },
+      { id:'u1_e17', type:'أوجه الشبه', q:'حدد أوجه الشبه بين قارة أمريكا الشمالية وقارة أمريكا الجنوبية من حيث الموقع الجغرافي.', model:'يتشابهان في الحدود الشرقية والغربية؛ حيث يحدهما من الشرق المحيط الأطلنطي ومن الغرب المحيط الهادي، كما تقعان في النصف الغربي للكرة الأرضية.', keywords:['الاطلنطي','الهادي','الشرق','الغرب','الغربي'] }
+    ]
+  },
+  {
+    id: 'exam_unit3',
+    title: 'امتحان الوحدة الثالثة – النظم البيئية والتغير المناخي (شامل)',
+    category: 'unit',
+    categoryLabel: 'امتحانات الوحدات',
+    locked: true,
+    unlockAt: '',
+    mapSection: {
+      title: 'السؤال الأول: أمامك خريطة لقارة أستراليا، اختر مدلول الأرقام:',
+      continent: 'au',
+      points: [
+        { num: 1, prompt: 'رقم (1) يشير إلى جبال ......', lat: -31, lng: 151, answer: 'جبال الحاجز الكبير', options: ['جبال الحاجز الكبير', 'جبال روكي', 'جبال الإنديز', 'جبال الأبلاش'] },
+        { num: 2, prompt: 'رقم (2) يشير إلى هضبة ......', lat: -25, lng: 123, answer: 'هضبة غرب أستراليا', options: ['هضبة غرب أستراليا', 'هضبة البرازيل', 'هضبة لبرادور', 'هضبة بتاجونيا'] },
+        { num: 3, prompt: 'رقم (3) يشير إلى غابات ......', lat: -37.5, lng: 147, answer: 'الغابات النفضية', options: ['الغابات النفضية', 'الغابات المدارية المطيرة', 'الغابات الموسمية', 'غابات البحر المتوسط'] }
+      ]
+    },
+    mcq: [
+      { id:'u3_m1', q:'تُعد رحلات اكتشاف أستراليا في القرن السابع عشر منسوبة إلى البحارة:', options:['الإسبانيين','البرتغاليين','الإيطاليين','الهولنديين'], answer:'الهولنديين' },
+      { id:'u3_m2', q:'أصبحت السلعة الأهم بعد اكتشاف الأمريكتين هي تجارة:', options:['القطن','الحرير','التوابل','الرقيق'], answer:'الرقيق' },
+      { id:'u3_m3', q:'أحد العوامل الطبيعية الذي يساهم بأقل نسبة في زيادة الاحتباس الحراري:', options:['تحلل الحيوانات والنباتات','حرائق الغابات','النشاط البركاني','ذوبان الجليد'], answer:'النشاط البركاني' },
+      { id:'u3_m4', q:'يكاد يختفي من قارة أستراليا نظام الغابات:', options:['الموسمية','الصنوبرية','النفضية','المدارية'], answer:'الصنوبرية' },
+      { id:'u3_m5', q:'حشائش تنمو على هضبة البرازيل:', options:['السافانا','الإستبس','البراري','التندرا'], answer:'السافانا' },
+      { id:'u3_m6', q:'تغطي الغابات المدارية المطيرة مساحات واسعة من حوض نهر:', options:['المسيسيبي','مري','دارلنج','الأمازون'], answer:'الأمازون' },
+      { id:'u3_m7', q:'يوجد أكبر امتداد للمانجروف في العالم في قارة:', options:['أمريكا الشمالية','أمريكا الجنوبية','أستراليا','أوروبا'], answer:'أمريكا الجنوبية' },
+      { id:'u3_m8', q:'ينتشر في شمال كندا وألاسكا نظام حشائش:', options:['السافانا','التندرا','البراري','الإستبس'], answer:'التندرا' }
+    ],
+    essay: [
+      { id:'u3_e1', type:'ما المقصود', q:'ما المقصود بالتغير المناخي؟', model:'اختلال شامل وطويل الأمد في مناخ الأرض وخاصة في درجات الحرارة وسقوط الأمطار نتيجة تغير في تركيب الغلاف الجوي لأسباب طبيعية وبشرية.', keywords:['اختلال','طويل الامد','مناخ','الحرارة','الامطار','الغلاف الجوي'] },
+      { id:'u3_e2', type:'ما المقصود', q:'ما المقصود بالتيارات البحرية؟', model:'تدفقات مستمرة ومنتظمة للمياه في البحار والمحيطات تتحرك في مسارات محددة وتتنوع تبعاً لدرجة حرارتها (باردة ودافئة).', keywords:['تدفقات','مستمرة','المياه','البحار','المحيطات','مسارات'] },
+      { id:'u3_e3', type:'ما المقصود', q:'ما المقصود بحشائش البراري؟', model:'نوع من الحشائش المعتدلة تتميز بكثافتها وطولها وانتشار الأشجار بها أكثر من حشائش الإستبس، وتنتشر في السهول الوسطى بأمريكا الشمالية.', keywords:['معتدلة','كثافتها','طولها','الاشجار','الاستبس'] },
+      { id:'u3_e4', type:'بم تفسر', q:'بم تفسر: تُعد جبال الحاجز الكبير منطقة جذب سياحي؟', model:'لممارسة رياضة التزلج وتسلق الجبال.', keywords:['التزلج','تسلق','الجبال','رياضة'] },
+      { id:'u3_e5', type:'بم تفسر', q:'بم تفسر: لقناة بنما أهمية استراتيجية؟', model:'لأنها تربط بين المحيطين الأطلنطي والهادي مما ساعد على اختصار آلاف الكيلومترات التي كانت تقطعها السفن وتيسير التجارة العالمية.', keywords:['الاطلنطي','الهادي','اختصار','الكيلومترات','التجارة'] },
+      { id:'u3_e6', type:'بم تفسر', q:'بم تفسر: تُعد الغابات أهم النظم البيئية؟', model:'لأنها تتميز بتنوع حيوي هائل، وتلعب دوراً مهماً في تحقيق التوازن البيئي العالمي.', keywords:['تنوع حيوي','التوازن البيئي','العالمي'] },
+      { id:'u3_e7', type:'بم تفسر', q:'بم تفسر: الأهمية الحضارية لموقع قارات العالم الجديد؟', model:'لأنها تُعد مركزاً لالتقاء الثقافات الأوروبية والإفريقية والآسيوية نتيجة لكثرة الهجرات إليها، وظهرت بها حضارات قديمة مثل المايا والإنكا.', keywords:['التقاء','الثقافات','الهجرات','المايا','الانكا'] },
+      { id:'u3_e8', type:'أوجه الشبه', q:'حدد أوجه الشبه بين حشائش البراري والإستبس.', model:'كلاهما ينتمي لنظام الحشائش المعتدلة، ويمتدان في العروض المعتدلة الوسطى، ويظهران معاً في نطاقين طوليين متجاورين في السهول الوسطى بأمريكا الشمالية.', keywords:['المعتدلة','العروض','السهول الوسطى','امريكا الشمالية'] },
+      { id:'u3_e9', type:'أوجه الشبه', q:'حدد أوجه الشبه بين السهول الساحلية الشرقية للأمريكتين.', model:'كلاهما يطل على المحيط الأطلنطي، وتتسم بالاتساع وكثرة الموانئ الطبيعية بها.', keywords:['الاطلنطي','الاتساع','الموانئ','الطبيعية'] },
+      { id:'u3_e10', type:'وضح العلاقة', q:'وضح العلاقة بين الغابات الصنوبرية والنشاط الصناعي.', model:'تُعد الغابات الصنوبرية مصدراً مهماً للمواد الخام وخاصة الأخشاب المستخدمة في البناء والصناعات الخشبية.', keywords:['مواد خام','الاخشاب','البناء','الصناعات الخشبية'] },
+      { id:'u3_e11', type:'وضح العلاقة', q:'وضح العلاقة بين نظام الغابات في العالم الجديد والتوازن البيئي.', model:'تسهم الغابات (وخاصة غابات الأمازون التي تمثل رئة العالم) بشكل كبير في إنتاج الأكسجين وامتصاص غاز ثاني أكسيد الكربون مما يحقق التوازن البيئي العالمي.', keywords:['الاكسجين','ثاني اكسيد الكربون','رئة العالم','التوازن'] },
+      { id:'u3_e12', type:'ماذا يحدث', q:'ماذا يحدث إذا فقدت أمريكا الشمالية بحيرة سوبيريور؟', model:'ستفقد أكبر بحيرة عذبة في العالم من حيث المساحة، وتفقد نحو 10% من إجمالي المياه العذبة السطحية غير المتجمدة، وجهة سياحية رائعة، وثروة سمكية كبيرة (السلمون والتروت).', keywords:['اكبر بحيرة','10%','المياه العذبة','الاسماك','سياحية'] },
+      { id:'u3_e13', type:'ماذا يحدث', q:'ماذا يحدث إذا زادت كمية الأمطار وقلت معدلات البخر في حوض نهر دارلنج بأستراليا؟', model:'لن يعاني نهر دارلنج من تذبذب منسوب المياه، وسيستقر جريانه المائي وتتسع السهول الفيضية والزراعة حوله.', keywords:['تذبذب','منسوب','المياه','يستقر'] },
+      { id:'u3_e14', type:'ماذا يحدث', q:'ماذا يحدث إذا استمر ارتفاع درجات حرارة المحيط؟', model:'يؤدي إلى هجرة بعض الكائنات البحرية نحو المناطق الباردة وضعف بعضها وموتها، مما يؤثر سلباً على أنشطة الصيد والسياحة.', keywords:['هجرة','الكائنات البحرية','الباردة','موتها','الصيد','السياحة'] },
+      { id:'u3_e15', type:'ماذا يحدث', q:'ماذا يحدث إذا فشل ماجلان في رحلته البحرية؟', model:'لم يكن سيتم اكتشاف مضيق ماجلان والدخول للمحيط الهادي من جنوب أمريكا الجنوبية، ولم تكن ستتحقق أول رحلة بحرية حول العالم التي قدمت دليلاً عملياً على كروية الأرض.', keywords:['مضيق','حول العالم','كروية الارض','الهادي'] },
+      { id:'u3_e16', type:'ما النتائج', q:'ما النتائج المترتبة على اتساع بحيرة سوبيريور؟', model:'أدى ذلك إلى حدوث أمواج يصل ارتفاعها إلى عدة أمتار أثناء العواصف الشديدة، كما أصبحت تحتوي على 10% من المياه العذبة السطحية غير المتجمدة في العالم.', keywords:['امواج','عدة امتار','العواصف','اتساع'] },
+      { id:'u3_e17', type:'ما النتائج', q:'ما النتائج المترتبة على سيادة مناخ الصحاري الباردة في جزيرة جرينلاند؟', model:'أدى ذلك إلى قسوة البرودة وعدم المساعدة على نمو أي نباتات طبيعية.', keywords:['قارس','البرودة','لا يساعد','نمو','نباتات'] },
+      { id:'u3_e18', type:'دلل', q:'دلل على صحة العبارة: تتعرض نظم الغابات في العالم الجديد للعديد من الأخطار.', model:'تتعرض لحرائق الغابات والزحف العمراني والزراعي، وتقلصت الغابات النفضية بسبب الزراعة والرعي، وتدهورت غابات البحر المتوسط في شيلي بنحو 90%، كما يواجه ثلث أشجار الصنوبرية خطر التدهور والانقراض.', keywords:['حرائق','الزحف','الزراعة','الرعي','شيلي','التدهور'] },
+      { id:'u3_e19', type:'مقترحات', q:'اكتب مقترحاتك لدور الفرد في الحد من أضرار التغير المناخي.', model:'استخدام الأجهزة الموفرة للطاقة، تركيب الألواح الشمسية، إطفاء الأجهزة غير المستخدمة، الاعتماد على النقل المستدام والمشي والدراجات، تقليل البلاستيك وإعادة التدوير، والمشاركة في حملات التشجير والوعي البيئي.', keywords:['موفرة','شمسية','البلاستيك','التدوير','التشجير','النقل','الوعي'] },
+      { id:'u3_e20', type:'مقترحات', q:'اكتب مقترحاتك للقضايا التي يمكن مناقشتها في مؤتمر COP27 للمناخ في ضوء ما درست. (يُكتفى باثنين).', model:'1- قضية الخسائر والأضرار التي تلحق بالدول المتضررة من التغيرات المناخية. 2- التوسع في استخدام الطاقة المتجددة وخفض انبعاثات غاز الميثان والتكيف في تخطيط المدن الجديدة.', keywords:['الخسائر','الاضرار','الطاقة المتجددة','الميثان','المدن'] },
+      { id:'u3_e21', type:'مقترحات', q:'اكتب مقترحاتك لجهود دول العالم للحد من التغير المناخي.', model:'التوسع في استخدام الطاقة المتجددة، حماية الغابات، تطبيق الزراعة الذكية مناخياً، تطوير وسائل نقل صديقة للبيئة، رفع الوعي البيئي، وعقد الاتفاقيات والمؤتمرات الدولية للمناخ.', keywords:['الطاقة المتجددة','حماية الغابات','الزراعة الذكية','نقل','الوعي','اتفاقيات'] },
+      { id:'u3_e22', type:'عبر عن رأيك', q:'عبر عن رأيك في تأثيرات التغيرات المناخية على الأمن الغذائي.', model:'تأثيرات خطيرة جداً؛ لأن التغير المناخي يؤدي إلى انخفاض إنتاجية المحاصيل الزراعية وانتشار الآفات وتدهور التربة وتراجع إنتاج الثروة الحيوانية، مما يهدد الأمن الغذائي العالمي ويتطلب تحركاً عاجلاً.', keywords:['انخفاض','المحاصيل','الافات','التربة','الثروة الحيوانية','يهدد'] }
+    ]
+  }
+];
+
+// ==================== GUIDE / MALZAMAH DATA ====================
+const GUIDE_SECTIONS = [
+  {
+    id: 'u1_l1', tab: 'الوحدة 1 • الدرس 1',
+    title: 'الوحدة الأولى – الدرس الأول: قارات العالم الجديد (الموقع والتضاريس)',
+    html: `
+      <h4>1) مساحة قارات العالم الجديد</h4>
+      <ul class="guide-list">
+        <li><strong>أمريكا الشمالية:</strong> ثالث قارات العالم مساحة بعد آسيا وإفريقيا.</li>
+        <li><strong>أمريكا الجنوبية:</strong> رابع قارات العالم مساحة.</li>
+        <li><strong>أنتاركتيكا (القطبية الجنوبية):</strong> خامس قارات العالم مساحة (متجمدة غير مأهولة بالسكان).</li>
+        <li><strong>أستراليا:</strong> سابع (أصغر) قارات العالم مساحة.</li>
+      </ul>
+      <h4>2) مقارنة الموقع الفلكي والجغرافي</h4>
+      <table class="guide-table">
+        <thead><tr><th>القارة</th><th>الموقع الفلكي ودوائر العرض</th><th>الموقع الجغرافي (الحدود)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>أمريكا الشمالية</strong></td><td>عرض 7°30′ إلى 83° شمالاً • طول 10° إلى 168° غرباً<br>يمر بها: الدائرة القطبية الشمالية (شمالاً) ومدار السرطان (جنوباً).</td><td>شمالاً: القطبي الشمالي • شرقاً: الأطلنطي • غرباً: الهادي • جنوباً وجنوب شرق: البحر الكاريبي وأمريكا الجنوبية.</td></tr>
+          <tr><td><strong>أمريكا الجنوبية</strong></td><td>عرض 12° شمالاً إلى 56° جنوباً • طول 35° إلى 81° غرباً<br>يمر بها: دائرة الاستواء (شمالاً) ومدار الجدي (وسطاً).</td><td>شمالاً: البحر الكاريبي وأمريكا الشمالية • شرقاً: الأطلنطي • غرباً: الهادي.</td></tr>
+          <tr><td><strong>أستراليا</strong></td><td>عرض 10° إلى 44° جنوباً • طول 113° إلى 178° شرقاً<br>يمر بها: مدار الجدي (في الوسط) – جزيرة كبيرة تحيط بها المياه من كل الجهات.</td><td>شمالاً: بحر أرافورا وبحر تيمور • شرقاً: الهادي • جنوباً وغرباً: المحيط الهندي.</td></tr>
+        </tbody>
+      </table>
+      <h4>3) أهمية موقع قارات العالم الجديد</h4>
+      <ul class="guide-list">
+        <li><strong>الأهمية الاستراتيجية:</strong> تيسير التجارة العالمية عن طريق <strong>قناة بنما</strong> (تربط الأطلنطي بالهادي وتختصر آلاف الكيلومترات).</li>
+        <li><strong>الأهمية الاقتصادية:</strong> تنوع النظم البيئية، امتلاك الأمريكتين للطاقة الأحفورية والأراضي الزراعية، وامتلاك أستراليا لليورانيوم والحديد.</li>
+        <li><strong>الأهمية الحضارية:</strong> مركز لالتقاء الثقافات الأوروبية والإفريقية والآسيوية، وظهور حضارتي <strong>المايا والإنكا</strong>.</li>
+      </ul>
+      <h4>4) مقارنة التضاريس (الجبال – الهضاب – السهول – الجزر)</h4>
+      <table class="guide-table">
+        <thead><tr><th>المظهر</th><th>أمريكا الشمالية</th><th>أمريكا الجنوبية</th><th>أستراليا</th></tr></thead>
+        <tbody>
+          <tr><td><strong>الجبال</strong></td><td>الأبلاش (شرقاً) وروكي (غرباً) – غنية بالمعادن ومراكز للسياحة.</td><td>الإنديز (غرباً) – أطول سلسلة جبلية في العالم، مخزن عالمي للنحاس والقصدير.</td><td>الحاجز الكبير (شرقاً) – تنبع منها الأنهار وتكسوها الغابات ومنطقة جذب سياحي للتزلج والتسلق.</td></tr>
+          <tr><td><strong>الهضاب</strong></td><td>لبرادور (شمال شرق) – أنهار كثيرة الشلالات لتوليد الطاقة الكهرومائية.</td><td>هضبة البرازيل (شرقاً) – أكبر هضاب القارة ومصدر رئيسي للثروات المعدنية.</td><td>هضبة غرب أستراليا – تشغل ثلثي مساحة القارة ويغلب عليها الطابع الصحراوي.</td></tr>
+          <tr><td><strong>السهول الفيضية</strong></td><td>السهول الوسطى ويجري بها نهر المسيسيبي (يصب في خليج المكسيك).</td><td>سهول الأمازون (أوسع السهول الفيضية في العالم) يصب في الأطلنطي، وتكثر بها المستنقعات والغابات.</td><td>محدودة لقلة الأنهار الدائمة؛ أهمها نهرا مري ودارلنج ويصبان في الخليج الأسترالي الكبير.</td></tr>
+          <tr><td><strong>السهول الساحلية</strong></td><td>ضيقة غرباً (لاقتراب الجبال) ومتسعة شرقاً (كثرة الخلجان والموانئ).</td><td>شديدة الضيق غرباً (لاقتراب الإنديز) ومتسعة شرقاً (موانئ طبيعية ومستنقعات).</td><td>ضيقة شرقاً لاقتراب جبال الحاجز الكبير من المحيط الهادي.</td></tr>
+          <tr><td><strong>أشهر الجزر</strong></td><td>جرينلاند (أكبر جزر القارة مساحة).</td><td>جزر فوكلاند في المحيط الأطلنطي.</td><td>جزيرة تسمانيا (لجمالها الطبيعي وتنوع تضاريسها).</td></tr>
+        </tbody>
+      </table>
+    `
+  },
+  {
+    id: 'u1_l2', tab: 'الوحدة 1 • الدرس 2',
+    title: 'الوحدة الأولى – الدرس الثاني: الحضارات القديمة بالأمريكتين (المايا والإنكا)',
+    html: `
+      <table class="guide-table">
+        <thead><tr><th>وجه المقارنة</th><th>حضارة المايا</th><th>حضارة الإنكا</th></tr></thead>
+        <tbody>
+          <tr><td><strong>الموقع</strong></td><td>أقصى جنوب أمريكا الشمالية (اليابس الضيق بين الكاريبي والهادي).</td><td>غرب أمريكا الجنوبية على المحيط الهادي.</td></tr>
+          <tr><td><strong>الحياة السياسية</strong></td><td>مدن مستقلة تتحالف عند الحاجة، ملك وراثي يجمع السلطتين السياسية والدينية، يساعده مجلس (النبلاء – الكهنة – القادة).</td><td>نظام حكم مركزي قوي وراثي أدى للاستقرار والتوسع وجعلها أقوى إمبراطوريات أمريكا الجنوبية.</td></tr>
+          <tr><td><strong>الحياة الاقتصادية</strong></td><td>زراعة متنقلة ثم مستقرة، صناعة الفخار والنسيج، شق طرق وسط الغابات وقنوات مائية للتجارة.</td><td>زراعة المدرجات، مخازن الحبوب لأوقات الشدة، تربية اللاما للنقل، جسور معلقة، صناعة الذهب والنحاس والقطن، والتجارة بالمقايضة.</td></tr>
+          <tr><td><strong>الحياة الدينية</strong></td><td>تعدد الآلهة (إله المطر والشمس)، دفن الملوك والكهنة في أهرامات مع مجوهراتهم إيماناً بالحياة الأخرى.</td><td>تعدد الآلهة وأهمها إله الشمس (الحكام أبناء إله الشمس)، والتحنيط إيماناً بالحياة بعد الموت.</td></tr>
+          <tr><td><strong>العلوم والكتابة</strong></td><td>الكتابة التصويرية (تشبه الهيروغليفية)، براعة في الفلك وتقويم 365 يوماً.</td><td>لم يعرفوا الكتابة التقليدية، تحدثوا لغة الكيتشوا، وبرعوا في الرياضيات بنظام <strong>الكيبو</strong> (الحبال المعقودة).</td></tr>
+          <tr><td><strong>العمارة والآثار</strong></td><td>أهرامات ضخمة وقصور ومراصد فلكية؛ أشهرها <strong>هرم كوكولكان</strong> بالمكسيك.</td><td>معابد وقصور بحجارة منحوتة بدقة، جسور وطرق؛ أشهرها مدينة <strong>ماتشو بيتشو</strong> ببيرو.</td></tr>
+        </tbody>
+      </table>
+      <h4>أوجه التشابه مع الحضارة المصرية القديمة</h4>
+      <ul class="guide-list">
+        <li>العمارة الضخمة (الأهرامات والمعابد) • المعتقدات الدينية (تعدد الآلهة، تقديس الشمس، البعث والخلود، التحنيط) • الكتابة التصويرية (المايا ومصر) • الاهتمام بعلم الفلك والتقويم الدقيق.</li>
+      </ul>
+    `
+  },
+  {
+    id: 'u1_l3', tab: 'الوحدة 1 • الدرس 3',
+    title: 'الوحدة الأولى – الدرس الثالث: الكشوف الجغرافية وتجارة الرقيق',
+    html: `
+      <ul class="guide-list">
+        <li><strong>الكشوف الجغرافية:</strong> رحلات بحرية أوروبية بدأت في <strong>القرن الخامس عشر الميلادي</strong> لاكتشاف طرق بحرية ومناطق مجهولة.</li>
+        <li><strong>الدوافع:</strong> سياسية (تنافس إسبانيا والبرتغال لتكوين إمبراطوريات)، واقتصادية (طرق تجارية للهند لتجنب رسوم العثمانيين والمماليك، والبحث عن الذهب والفضة والتوابل والحرير).</li>
+        <li><strong>أهم المستكشفين:</strong>
+          <br>• <strong>كريستوفر كولومبوس (إيطالي بتمويل إسبانيا):</strong> وصل لجزر البهاما واعتقد أنها جزء من آسيا.
+          <br>• <strong>أميريجو فسبوتشي (إيطالي):</strong> أثبت أنها قارة جديدة وسُميت "أمريكا" باسمه.
+          <br>• <strong>ماجلان (برتغالي بتمويل إسبانيا):</strong> عبر مضيق ماجلان للمحيط الهادي وأكمل رفاقه أول رحلة حول العالم (1522م) فأثبتت كروية الأرض.
+          <br>• <strong>جيمس كوك (بريطاني – 1770م):</strong> وصل للساحل الشرقي لأستراليا وأعلن تبعيته لبريطانيا (بعد رحلات البحارة الهولنديين في القرن 17).
+        </li>
+        <li><strong>دور العلماء المسلمين:</strong> مؤلفات الملاحين (مثل أحمد بن ماجد)، تأكيد كروية الأرض، وتطوير البوصلة والإسطرلاب.</li>
+        <li><strong>نتائج الكشوف:</strong> سياسية (حروب استعمارية بين إنجلترا وإسبانيا وفرنسا)، اقتصادية (الأطلنطي طريق تجاري رئيسي وتدفق الذهب والفضة)، علمية (إثبات كروية الأرض وخرائط دقيقة)، اجتماعية (هجرات أوروبية وإبادة السكان الأصليين والأمراض الوافدة كالجدري والإنفلونزا، وتجارة الرقيق الإفريقي).</li>
+      </ul>
+    `
+  },
+  {
+    id: 'u3_l1', tab: 'الوحدة 3 • الدرس 1',
+    title: 'الوحدة الثالثة – الدرس الأول: نظم الغابات والحشائش في قارات العالم الجديد',
+    html: `
+      <p style="font-size:14px;margin-bottom:8px;"><strong>تتنوع النظم البيئية في العالم الجديد بسبب:</strong> الموقع الجغرافي، الامتداد الفلكي عبر عدد كبير من دوائر العرض، وتنوع مظاهر السطح.</p>
+      <table class="guide-table">
+        <thead><tr><th>النظام</th><th>التوزيع الجغرافي في العالم الجديد</th><th>أهم الخصائص والأخطار</th></tr></thead>
+        <tbody>
+          <tr><td><strong>الغابات المدارية المطيرة</strong></td><td>جنوب أمريكا الشمالية والكاريبي • حوض الأمازون (نصف غابات العالم المطيرة) • نيوغينيا وشمال شرق أستراليا.</td><td>الأمازون أكبر غابة مطيرة وموطن المطاط و<strong>رئة العالم</strong> (إنتاج الأكسجين وامتصاص CO₂).</td></tr>
+          <tr><td><strong>الغابات الموسمية</strong></td><td>أقصى جنوب أمريكا الشمالية • شرق البرازيل • شمال أستراليا وأجزاء من نيوغينيا.</td><td>أمطار صيفية غزيرة وموسم جفاف (4-6 أشهر) تتعرض خلاله للحرائق.</td></tr>
+          <tr><td><strong>غابات البحر المتوسط</strong></td><td>غرب كاليفورنيا • ساحل وسط شيلي • الأجزاء الجنوبية والجنوبية الغربية لأستراليا.</td><td>تدهورت في شيلي بنحو 90% مما أدى لفقدان التنوع البيولوجي.</td></tr>
+          <tr><td><strong>الغابات النفضية</strong></td><td>شرق الولايات المتحدة وكندا (25% من العالم) • الساحل الجنوبي لشيلي • جنوب شرق أستراليا.</td><td>تقلصت بأمريكا الشمالية بسبب الزراعة والرعي.</td></tr>
+          <tr><td><strong>الغابات الصنوبرية</strong></td><td>شمال وشمال غرب أمريكا الشمالية وروكي • أقصى جنوب الإنديز • <strong>تكاد تختفي من أستراليا</strong>.</td><td>مصدر مهم للأخشاب؛ يواجه ثلث أشجارها خطر التدهور والانقراض.</td></tr>
+          <tr><td><strong>الحشائش الحارة (السافانا)</strong></td><td>جنوب أمريكا الشمالية • شمال أمريكا الجنوبية وهضبة البرازيل • شمال أستراليا.</td><td>منطقة انتقالية بين الغابات المدارية والصحاري؛ يعيش بها النمر الأمريكي وتمساح المياه المالحة.</td></tr>
+          <tr><td><strong>الحشائش المعتدلة</strong></td><td>السهول الوسطى بأمريكا الشمالية (براري وإستبس) • مساحات واسعة بأمريكا الجنوبية • داخل أستراليا ونيوزيلندا.</td><td>الإستبس خشنة قليلة الأشجار (مراعٍ طبيعية)، والبراري أكثر كثافة وطولاً وأشجاراً.</td></tr>
+          <tr><td><strong>الحشائش الباردة (التندرا)</strong></td><td>شمال كندا وألاسكا • فوق سفوح جبال الإنديز • <strong>تختفي من أستراليا</strong>.</td><td>يعيش بها ثور المسك (أغلى صوف طبيعي) ونسر الإنديز.</td></tr>
+        </tbody>
+      </table>
+    `
+  },
+  {
+    id: 'u3_l2', tab: 'الوحدة 3 • الدرس 2',
+    title: 'الوحدة الثالثة – الدرس الثاني: النظم البيئية الصحراوية والمائية',
+    html: `
+      <h4>1) النظم الصحراوية</h4>
+      <ul class="guide-list">
+        <li><strong>الصحاري الحارة والمعتدلة:</strong> غرب أمريكا الشمالية، صحراء أتاكاما (الأكثر جفافاً في العالم) بأمريكا الجنوبية، ومعظم الأجزاء الوسطى لأستراليا. نباتاتها: صبار الساجوارو والتين الشوكي، والسلحفاة الصحراوية.</li>
+        <li><strong>الصحاري الباردة (الجليدية):</strong> الأطراف الشمالية لأمريكا الشمالية وجزيرة جرينلاند، ونطاقات محدودة بأمريكا الجنوبية، ولا تنتشر بأستراليا (مناخ قارس لا يساعد على نمو النباتات).</li>
+      </ul>
+      <h4>2) النظم البيئية للمياه العذبة</h4>
+      <ul class="guide-list">
+        <li><strong>الأنهار:</strong> المسيسيبي (أمريكا الشمالية)، الأمازون (أكبر أنهار العالم تصريفاً للمياه بأمريكا الجنوبية)، ودارلنج (يعاني تذبذب المنسوب بأستراليا لقلة الأمطار وزيادة البخر).</li>
+        <li><strong>البحيرات العظمى الخمس:</strong> بأمريكا الشمالية (سوبيريور، ميتشجن، هورن، إيري، أونتاريو)؛ جميعها دولية عدا <strong>ميتشجن</strong> بالكامل في الولايات المتحدة.</li>
+        <li><strong>بحيرة سوبيريور:</strong> أكبر بحيرة عذبة في العالم مساحة (10% من المياه العذبة السطحية غير المتجمدة)، تحدث بها أمواج عالية لاتساعها، وبها أسماك السلمون والتروت.</li>
+        <li><strong>بحيرة تيتكاكا:</strong> أعلى بحيرة صالحة للملاحة في العالم (بين بيرو وبوليفيا)، وأُنشئت بها محمية طبيعية لأهميتها البيئية وحماية مواردها.</li>
+      </ul>
+      <h4>3) النظم البيئية للمياه المالحة</h4>
+      <ul class="guide-list">
+        <li><strong>النظم البحرية والخلجان:</strong> الكاريبي والمكسيك وهدسن (أمريكا الشمالية) • الكاريبي وخليج سان جورج (أمريكا الجنوبية) • بحر أرافورا والخليج الأسترالي الكبير (أستراليا). وتسهم <strong>التيارات البحرية</strong> في تشكيل الخصائص المناخية وازدهار النظم الساحلية.</li>
+        <li><strong>الشعاب المرجانية:</strong> <strong>الحاجز المرجاني العظيم</strong> (شرق أستراليا – الأول عالمياً 350 ألف كم² وموطن السلاحف الخضراء)، و<strong>حاجز بليز المرجاني</strong> (جنوب أمريكا الشمالية – الثاني عالمياً).</li>
+        <li><strong>نظام المانجروف:</strong> سواحل فلوريدا والكاريبي (أمريكا الشمالية) • <strong>أكبر امتداد عالمياً بأمريكا الجنوبية</strong> خاصة عند مصب الأمازون • السواحل الشمالية لأستراليا.</li>
+      </ul>
+    `
+  },
+  {
+    id: 'u3_l3', tab: 'الوحدة 3 • الدرس 3',
+    title: 'الوحدة الثالثة – الدرس الثالث: التغير المناخي وتأثيره على النظم البيئية',
+    html: `
+      <ul class="guide-list">
+        <li><strong>مفهوم التغير المناخي:</strong> اختلال شامل وطويل الأمد في مناخ الأرض (الحرارة والأمطار) نتيجة تغير تركيب الغلاف الجوي لأسباب طبيعية وبشرية.</li>
+        <li><strong>العوامل البشرية:</strong> انبعاث الغازات الدفيئة (ثاني أكسيد الكربون أولاً، ثم الميثان)، قطع أشجار الغابات، والتوسع الحضري والمدن الخرسانية والطرق الأسفلتية.</li>
+        <li><strong>العوامل الطبيعية:</strong> حرائق الغابات، النشاط البركاني (إسهامه محدود جداً مقارنة بالبشر)، ذوبان الجليد بالقطبين، وتحلل الكائنات الحية.</li>
+        <li><strong>التأثيرات:</strong>
+          <br>• <em>بيئياً:</em> ارتفاع حرارة المحيطات (هجرة وموت الكائنات البحرية)، موجات الحر والجفاف ونقص المياه العذبة.
+          <br>• <em>اقتصادياً:</em> تهديد الأمن الغذائي (نقص المحاصيل وتدهور التربة والثروة الحيوانية)، وتعطيل النقل والطاقة وتآكل السواحل.
+          <br>• <em>اجتماعياً:</em> تدهور جودة الهواء وانتشار الأمراض التنفسية والملاريا، النزوح السكاني، وتهديد التراث الثقافي العالمي.
+        </li>
+        <li><strong>الجهود الدولية:</strong> الطاقة المتجددة، حماية الغابات، الزراعة الذكية مناخياً، النقل الصديق للبيئة، اتفاقية الأمم المتحدة الإطارية (1992م)، مبادرة التحالف الدولي للطاقة الشمسية، ومؤتمر شرم الشيخ <strong>COP27</strong> (قضية الخسائر والأضرار، خفض الميثان، التوسع في الطاقة المتجددة).</li>
+        <li><strong>دور الفرد:</strong> الأجهزة الموفرة للطاقة، الألواح الشمسية، إطفاء الأجهزة غير المستخدمة، النقل المستدام والمشي والدراجات، تقليل البلاستيك وإعادة التدوير، والتشجير ونشر الوعي البيئي.</li>
+      </ul>
+    `
+  },
+  {
+    id: 'bank', tab: '⭐ بنك التميز',
+    title: '⭐ بنك التميز السريع (أهم أسئلة الامتحانات بالإجابات النموذجية)',
+    html: `
+      <div class="qa-item"><strong>بم تفسر: تسمية غابات الأمازون بـ "رئة العالم"؟</strong><br>لأنها تسهم بشكل كبير في إنتاج الأكسجين وامتصاص غاز ثاني أكسيد الكربون.</div>
+      <div class="qa-item"><strong>بم تفسر: تذبذب منسوب المياه في نهر دارلنج بأستراليا؟</strong><br>بسبب قلة كمية الأمطار وزيادة معدل البخر.</div>
+      <div class="qa-item"><strong>بم تفسر: أهمية أول رحلة بحرية حول العالم (ماجلان ورفاقه)؟</strong><br>لأنها قدمت دليلاً عملياً على كروية الأرض.</div>
+      <div class="qa-item"><strong>بم تفسر: بناء شعب الإنكا مخازن لتخزين الحبوب؟</strong><br>ضماناً لتوفير الغذاء في أوقات الشدة.</div>
+      <div class="qa-item"><strong>بم تفسر: أهمية الغازات الدفيئة بنسبها الطبيعية؟</strong><br>تحبس جزءاً من حرارة الشمس داخل الأرض وتمنع تسربها للفضاء مما يوفر الدفء اللازم للحياة.</div>
+      <div class="qa-item"><strong>ما النتائج: قيام جيمس كوك برسم خرائط للساحل الشرقي لأستراليا وإعلان تبعيته لبريطانيا؟</strong><br>مهد ذلك لبدء الاستيطان الأوروبي في أستراليا.</div>
+      <div class="qa-item"><strong>ما النتائج: مرور التيارات البحرية الباردة والدافئة أمام سواحل العالم الجديد؟</strong><br>ساعدت في تشكيل الخصائص المناخية والبيئية للسواحل مما ينعكس إيجابياً على ازدهار النظم البيئية الساحلية.</div>
+    `
+  }
+];
+
+// ==================== STATE MANAGEMENT ====================
+function getDefaultState() {
+  return {
+    adminPass: 'ADMIN2026',
+    students: [],
+    mapQuestions: DEFAULT_MAP_QUESTIONS,
+    exams: DEFAULT_EXAMS,
+    submissions: [],
+    mapResults: []
+  };
+}
+
+let state = loadState();
+let currentUser = null; // { role: 'student'|'admin', student? }
+let currentExamFilter = 'all';
+let currentGuideTab = 'all';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const def = getDefaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed.adminPass) parsed.adminPass = 'ADMIN2026';
+    if (!Array.isArray(parsed.students)) parsed.students = [];
+    if (!Array.isArray(parsed.mapQuestions) || parsed.mapQuestions.length < 70) parsed.mapQuestions = DEFAULT_MAP_QUESTIONS;
+    if (!Array.isArray(parsed.exams) || parsed.exams.length === 0) parsed.exams = DEFAULT_EXAMS;
+    if (!Array.isArray(parsed.submissions)) parsed.submissions = [];
+    if (!Array.isArray(parsed.mapResults)) parsed.mapResults = [];
+    return parsed;
+  } catch(e) {
+    return getDefaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+// ==================== LOGIN ====================
+function switchLoginRole(role) {
+  document.getElementById('tabRoleStudent').classList.toggle('active', role === 'student');
+  document.getElementById('tabRoleAdmin').classList.toggle('active', role === 'admin');
+  document.getElementById('studentLoginForm').classList.toggle('hidden', role !== 'student');
+  document.getElementById('adminLoginForm').classList.toggle('hidden', role !== 'admin');
+}
+
+function loginStudent() {
+  const code = document.getElementById('studentCodeInput').value.trim().toUpperCase();
+  if (!code) return showToast('أدخل كود الطالب أولاً', 'error');
+  const st = state.students.find(s => s.code.toUpperCase() === code);
+  if (!st) return showToast('كود الطالب غير صحيح – تواصل مع أ/ هشام سالم', 'error');
+  currentUser = { role: 'student', student: st };
+  document.getElementById('studentCodeInput').value = '';
+  openStudentApp();
+}
+
+function loginAdmin() {
+  const pass = document.getElementById('adminPassInput').value.trim();
+  if (pass !== state.adminPass) return showToast('كلمة المرور غير صحيحة', 'error');
+  currentUser = { role: 'admin' };
+  document.getElementById('adminPassInput').value = '';
+  openAdminApp();
+}
+
+function logout() {
+  currentUser = null;
+  destroyQuizMap();
+  destroyExamMap();
+  document.getElementById('studentApp').classList.add('hidden');
+  document.getElementById('adminApp').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+// ==================== STUDENT APP ====================
+function openStudentApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('adminApp').classList.add('hidden');
+  document.getElementById('studentApp').classList.remove('hidden');
+  document.getElementById('backToAdminFromGuideBtn').classList.add('hidden');
+  document.getElementById('studentNameBadge').textContent = '🎓 ' + currentUser.student.name;
+  switchStudentTab('maps');
+  renderContinents();
+  renderExamsList();
+  initGuideTabs();
+  renderGuide();
+}
+
+function switchStudentTab(tab) {
+  ['maps','exams','guide'].forEach(t => {
+    document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('student' + t.charAt(0).toUpperCase() + t.slice(1) + 'View').classList.toggle('hidden', t !== tab);
+  });
+  if (tab === 'exams') renderExamsList();
+  if (tab === 'maps' && quizMapInstance) setTimeout(() => quizMapInstance.invalidateSize(), 150);
+}
+
+// ==================== INTERACTIVE MAPS (MCQ + FITTED BOUNDS) ====================
+let quizMapInstance = null;
+let quizMarker = null;
+let activeContinentId = null;
+let mapQuizQueue = [];
+let mapQuizIdx = 0;
+let mapQuizScore = 0;
+let mapQuizAnswered = false;
+
+function renderContinents() {
+  const grid = document.getElementById('continentsGrid');
+  grid.innerHTML = Object.values(CONTINENTS).map(c => {
+    const count = state.mapQuestions.filter(q => q.continent === c.id).length;
+    return `
+      <div class="continent-card" onclick="startContinentQuiz('${c.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="continent-icon">${c.icon}</span>
+          <span class="pill teal">${count} سؤالاً</span>
+        </div>
+        <h3 style="font-size:18px;font-weight:900;">${esc(c.name)}</h3>
+        <p style="font-size:13.5px;color:var(--muted);flex:1;">${esc(c.desc)}</p>
+        <button class="btn-primary btn-sm" style="width:100%;">ابدأ التدريب الآن 🗺️</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function destroyQuizMap() {
+  if (quizMapInstance) {
+    quizMapInstance.remove();
+    quizMapInstance = null;
+    quizMarker = null;
+  }
+}
+
+function createArrowIcon(label = '▼') {
+  return L.divIcon({
+    className: 'custom-arrow-wrap',
+    html: `<div class="map-arrow-marker"><div class="map-arrow-badge">${esc(label)}</div><div class="map-arrow-tip"></div></div>`,
+    iconSize: [34, 42],
+    iconAnchor: [17, 42]
+  });
+}
+
+function startContinentQuiz(contId) {
+  activeContinentId = contId;
+  const qs = state.mapQuestions.filter(q => q.continent === contId);
+  if (!qs.length) return showToast('لا توجد أسئلة لهذه القارة حالياً', 'error');
+  mapQuizQueue = shuffleArr(qs);
+  mapQuizIdx = 0;
+  mapQuizScore = 0;
+  document.getElementById('continentSelectView').classList.add('hidden');
+  document.getElementById('mapSummaryView').classList.add('hidden');
+  document.getElementById('mapQuizView').classList.remove('hidden');
+  document.getElementById('mapQuizTitle').textContent = CONTINENTS[contId].icon + ' ' + CONTINENTS[contId].name;
+
+  destroyQuizMap();
+  const c = CONTINENTS[contId];
+  quizMapInstance = L.map('quizMap', {
+    zoomControl: true,
+    minZoom: c.minZoom,
+    maxZoom: c.maxZoom,
+    maxBounds: c.maxBounds,
+    maxBoundsViscosity: 0.9
+  });
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Esri Physical'
+  }).addTo(quizMapInstance);
+  setTimeout(() => {
+    quizMapInstance.invalidateSize();
+    quizMapInstance.fitBounds(c.bounds, { padding: [16, 16] });
+    renderCurrentMapQuestion();
+  }, 120);
+}
+
+function recenterQuizMap() {
+  if (!quizMapInstance || !activeContinentId) return;
+  quizMapInstance.fitBounds(CONTINENTS[activeContinentId].bounds, { padding: [16, 16], animate: true });
+}
+
+function buildSmartMapChoices(q) {
+  const sameCat = state.mapQuestions.filter(x => x.continent === q.continent && x.cat === q.cat && x.answer !== q.answer);
+  const sameCont = state.mapQuestions.filter(x => x.continent === q.continent && x.answer !== q.answer);
+  const pool = [];
+  shuffleArr(sameCat).forEach(x => { if (!pool.includes(x.answer)) pool.push(x.answer); });
+  shuffleArr(sameCont).forEach(x => { if (pool.length < 3 && !pool.includes(x.answer)) pool.push(x.answer); });
+  return shuffleArr([q.answer, ...pool.slice(0, 3)]);
+}
+
+function renderCurrentMapQuestion() {
+  const q = mapQuizQueue[mapQuizIdx];
+  mapQuizAnswered = false;
+  document.getElementById('mapQuizProgress').textContent = `سؤال ${mapQuizIdx + 1} / ${mapQuizQueue.length}`;
+  document.getElementById('mapQuizScore').textContent = `الدرجة: ${mapQuizScore}`;
+  document.getElementById('mapQuizCategory').textContent = q.cat;
+  document.getElementById('mapQuestionPrompt').textContent = q.prompt;
+  document.getElementById('mapFeedbackBox').classList.add('hidden');
+  document.getElementById('mapNextBtn').classList.add('hidden');
+
+  if (quizMarker) quizMapInstance.removeLayer(quizMarker);
+  quizMarker = L.marker([q.lat, q.lng], { icon: createArrowIcon(String(mapQuizIdx + 1)) }).addTo(quizMapInstance);
+  recenterQuizMap();
+
+  const choices = buildSmartMapChoices(q);
+  const letters = ['أ', 'ب', 'ج', 'د'];
+  document.getElementById('mapChoicesGrid').innerHTML = choices.map((opt, idx) => `
+    <button class="choice-btn" onclick="selectMapChoice(this, '${esc(opt)}', '${esc(q.answer)}')">
+      <span class="choice-letter">${letters[idx]}</span>
+      <span>${esc(opt)}</span>
+    </button>
+  `).join('');
+}
+
+function selectMapChoice(btn, chosen, correct) {
+  if (mapQuizAnswered) return;
+  mapQuizAnswered = true;
+  const allBtns = document.querySelectorAll('#mapChoicesGrid .choice-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    const text = b.querySelector('span:last-child').textContent;
+    if (text === correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('mapFeedbackBox');
+  fb.classList.remove('hidden');
+  if (chosen === correct) {
+    mapQuizScore++;
+    document.getElementById('mapQuizScore').textContent = `الدرجة: ${mapQuizScore}`;
+    fb.style.background = 'var(--success-bg)';
+    fb.style.color = '#166534';
+    fb.textContent = '✅ إجابة صحيحة! أحسنت يا بطل.';
+  } else {
+    btn.classList.add('wrong');
+    fb.style.background = 'var(--danger-bg)';
+    fb.style.color = '#991b1b';
+    fb.textContent = '❌ إجابة غير صحيحة. الإجابة الصحيحة هي: ' + correct;
+  }
+  const nextBtn = document.getElementById('mapNextBtn');
+  nextBtn.classList.remove('hidden');
+  nextBtn.textContent = (mapQuizIdx === mapQuizQueue.length - 1) ? 'عرض النتيجة النهائية 🏆' : 'السؤال التالي ⬅';
+}
+
+function nextMapQuestion() {
+  if (mapQuizIdx < mapQuizQueue.length - 1) {
+    mapQuizIdx++;
+    renderCurrentMapQuestion();
+  } else {
+    finishMapQuiz();
+  }
+}
+
+function finishMapQuiz() {
+  const total = mapQuizQueue.length;
+  const pct = Math.round((mapQuizScore / total) * 100);
+  if (currentUser && currentUser.role === 'student') {
+    state.mapResults.unshift({
+      id: 'mr_' + Date.now(),
+      studentCode: currentUser.student.code,
+      studentName: currentUser.student.name,
+      continentName: CONTINENTS[activeContinentId].name,
+      score: mapQuizScore,
+      total,
+      date: new Date().toISOString()
+    });
+    saveState();
+  }
+  document.getElementById('mapQuizView').classList.add('hidden');
+  document.getElementById('mapSummaryView').classList.remove('hidden');
+  document.getElementById('mapSummaryText').innerHTML = `حصلت على <strong>${mapQuizScore} من ${total}</strong> (${pct}%) في ${esc(CONTINENTS[activeContinentId].name)}.`;
+}
+
+function retryCurrentContinent() {
+  startContinentQuiz(activeContinentId);
+}
+
+function exitMapQuiz() {
+  destroyQuizMap();
+  document.getElementById('mapQuizView').classList.add('hidden');
+  document.getElementById('mapSummaryView').classList.add('hidden');
+  document.getElementById('continentSelectView').classList.remove('hidden');
+}
+
+// ==================== EXAMS SYSTEM ====================
+let activeExam = null;
+let examMapInstance = null;
+let activeExamAnswers = {};
+
+function isExamCurrentlyLocked(exam) {
+  if (!exam.locked) return false;
+  if (exam.unlockAt) {
+    const unlockTime = new Date(exam.unlockAt).getTime();
+    if (!isNaN(unlockTime) && Date.now() >= unlockTime) {
+      exam.locked = false;
+      saveState();
+      return false;
+    }
+  }
+  return true;
+}
+
+function getExamTotalMarks(exam) {
+  const mapM = exam.mapSection ? exam.mapSection.points.length : 0;
+  const mcqM = exam.mcq ? exam.mcq.length : 0;
+  const essM = exam.essay ? exam.essay.length * 2 : 0;
+  return mapM + mcqM + essM;
+}
+
+function filterExams(cat, btn) {
+  currentExamFilter = cat;
+  document.querySelectorAll('#examCategoryTabs .sub-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderExamsList();
+}
+
+function renderExamsList() {
+  const grid = document.getElementById('examsCardsGrid');
+  const list = state.exams.filter(e => currentExamFilter === 'all' || e.category === currentExamFilter);
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;">لا توجد امتحانات في هذا القسم حالياً.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(exam => {
+    const locked = isExamCurrentlyLocked(exam);
+    const totalMarks = getExamTotalMarks(exam);
+    const prevSub = currentUser && currentUser.student
+      ? state.submissions.find(s => s.examId === exam.id && s.studentCode === currentUser.student.code)
+      : null;
+
+    let statusHtml = locked
+      ? `<span class="pill red">🔒 مغلق حالياً</span>`
+      : `<span class="pill green">🔓 متاح للحل</span>`;
+    let scheduleNote = '';
+    if (locked && exam.unlockAt) {
+      scheduleNote = `<p style="font-size:12.5px;color:#92400e;background:var(--accent-light);padding:6px 10px;border-radius:8px;">⏰ يُفتح تلقائياً في: ${formatDateAr(exam.unlockAt)}</p>`;
+    }
+    let prevHtml = prevSub
+      ? `<div style="font-size:13px;background:#ecfdf5;color:#166534;padding:8px 12px;border-radius:10px;font-weight:700;">
+          ✅ تم التسليم • الدرجة: ${prevSub.finalScore} / ${prevSub.totalMarks} ${prevSub.reviewed ? '(معتمدة من أ/ هشام)' : '(تصحيح مبدئي)'}
+          ${prevSub.teacherNote ? `<br>💬 ملاحظة المدرس: ${esc(prevSub.teacherNote)}` : ''}
+        </div>`
+      : '';
+
+    return `
+      <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill teal">${esc(exam.categoryLabel || 'امتحان')}</span>
+          ${statusHtml}
+        </div>
+        <h3 style="font-size:17px;font-weight:900;">${esc(exam.title)}</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="pill">الدرجة الكلية: ${totalMarks}</span>
+          <span class="pill">⏱ وقت مفتوح</span>
+        </div>
+        ${scheduleNote}
+        ${prevHtml}
+        <button class="btn-primary btn-sm" style="width:100%;margin-top:auto;${locked ? 'opacity:.5;cursor:not-allowed;background:#64748b;' : ''}" ${locked ? 'disabled' : `onclick="startExam('${exam.id}')"`}>
+          ${locked ? '🔒 الامتحان مغلق لحين فتحه من أ/ هشام' : (prevSub ? '🔄 إعادة الحل / المراجعة' : '📝 ابدأ الامتحان الآن')}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function destroyExamMap() {
+  if (examMapInstance) {
+    examMapInstance.remove();
+    examMapInstance = null;
+  }
+}
+
+function startExam(examId) {
+  const exam = state.exams.find(e => e.id === examId);
+  if (!exam || isExamCurrentlyLocked(exam)) return showToast('هذا الامتحان مغلق حالياً', 'error');
+  activeExam = exam;
+  activeExamAnswers = { map: {}, mcq: {}, essay: {} };
+
+  document.getElementById('examsListView').classList.add('hidden');
+  document.getElementById('examRunnerView').classList.remove('hidden');
+  document.getElementById('examSubmitArea').classList.remove('hidden');
+  document.getElementById('examResultBanner').classList.add('hidden');
+  document.getElementById('activeExamTitle').textContent = exam.title;
+  document.getElementById('activeExamMarks').textContent = `الدرجة الكلية: ${getExamTotalMarks(exam)} درجة`;
+
+  const container = document.getElementById('examQuestionsContainer');
+  let html = '';
+
+  // 1) Map Section (MCQ)
+  if (exam.mapSection) {
+    html += `
+      <div class="q-box">
+        <div class="q-head"><span class="q-text">🗺️ ${esc(exam.mapSection.title)}</span><span class="pill teal">${exam.mapSection.points.length} درجات</span></div>
+        <div class="map-shell" style="margin-bottom:14px;">
+          <div id="examMapBox" class="exam-map-box"></div>
+          <button class="map-recenter-btn" onclick="recenterExamMap()">🎯 توسيط القارة</button>
+        </div>
+        ${exam.mapSection.points.map(p => `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;" id="ex_map_wrap_${p.num}">
+            <div style="font-weight:800;font-size:15px;margin-bottom:8px;">(${p.num}) ${esc(p.prompt)}</div>
+            <div class="choices-grid" style="margin-top:0;">
+              ${p.options.map(opt => `
+                <button type="button" class="choice-btn" onclick="pickExamOption('map','${p.num}','${esc(opt)}', this)">${esc(opt)}</button>
+              `).join('')}
+            </div>
+            <div class="model-answer-box hidden" id="ex_map_fb_${p.num}"></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // 2) MCQ Section
+  if (exam.mcq && exam.mcq.length) {
+    html += `<div class="q-box"><div class="q-head"><span class="q-text">✅ السؤال الثاني: اختر الإجابة الصحيحة مما بين القوسين:</span><span class="pill teal">${exam.mcq.length} درجات</span></div>`;
+    exam.mcq.forEach((m, idx) => {
+      html += `
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;" id="ex_mcq_wrap_${m.id}">
+          <div style="font-weight:800;font-size:15px;margin-bottom:8px;">${idx + 1}- ${esc(m.q)}</div>
+          <div class="choices-grid" style="margin-top:0;">
+            ${m.options.map(opt => `
+              <button type="button" class="choice-btn" onclick="pickExamOption('mcq','${m.id}','${esc(opt)}', this)">${esc(opt)}</button>
+            `).join('')}
+          </div>
+          <div class="model-answer-box hidden" id="ex_mcq_fb_${m.id}"></div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  }
+
+  // 3) Essay Section
+  if (exam.essay && exam.essay.length) {
+    html += `<div class="q-box"><div class="q-head"><span class="q-text">✍️ السؤال الثالث: أجب عن الأسئلة المقالية الآتية:</span><span class="pill teal">${exam.essay.length * 2} درجة</span></div>`;
+    exam.essay.forEach((es, idx) => {
+      html += `
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+          <div class="q-head" style="margin-bottom:6px;">
+            <span style="font-weight:800;font-size:15px;">${idx + 1}- ${esc(es.q)}</span>
+            <span class="pill amber">${esc(es.type)} (درجتان)</span>
+          </div>
+          <textarea rows="3" id="ex_ess_${es.id}" placeholder="اكتب إجابتك هنا بوضوح..."></textarea>
+          <div class="model-answer-box hidden" id="ex_ess_fb_${es.id}"></div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+
+  if (exam.mapSection) {
+    destroyExamMap();
+    const c = CONTINENTS[exam.mapSection.continent];
+    setTimeout(() => {
+      examMapInstance = L.map('examMapBox', {
+        zoomControl: true,
+        minZoom: c.minZoom,
+        maxZoom: c.maxZoom,
+        maxBounds: c.maxBounds,
+        maxBoundsViscosity: 0.9
+      });
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Esri Physical'
+      }).addTo(examMapInstance);
+      exam.mapSection.points.forEach(p => {
+        L.marker([p.lat, p.lng], { icon: createArrowIcon(String(p.num)) }).addTo(examMapInstance);
+      });
+      examMapInstance.invalidateSize();
+      examMapInstance.fitBounds(c.bounds, { padding: [16, 16] });
+    }, 150);
+  }
+}
+
+function recenterExamMap() {
+  if (!examMapInstance || !activeExam || !activeExam.mapSection) return;
+  examMapInstance.fitBounds(CONTINENTS[activeExam.mapSection.continent].bounds, { padding: [16, 16], animate: true });
+}
+
+function pickExamOption(group, key, val, btn) {
+  activeExamAnswers[group][key] = val;
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function scoreEssayAuto(studentAns, keywords) {
+  const norm = normalizeArabic(studentAns);
+  if (!norm || norm.length < 4) return 0;
+  let hits = 0;
+  (keywords || []).forEach(kw => {
+    if (norm.includes(normalizeArabic(kw))) hits++;
+  });
+  if (hits >= 2) return 2;
+  if (hits === 1) return 1;
+  return 0;
+}
+
+function submitActiveExam() {
+  if (!activeExam) return;
+  let autoObjScore = 0;
+  let autoEssayScore = 0;
+  const totalMarks = getExamTotalMarks(activeExam);
+
+  // Grade Map MCQ
+  if (activeExam.mapSection) {
+    activeExam.mapSection.points.forEach(p => {
+      const chosen = activeExamAnswers.map[p.num] || '';
+      const ok = chosen === p.answer;
+      if (ok) autoObjScore++;
+      const fb = document.getElementById('ex_map_fb_' + p.num);
+      fb.classList.remove('hidden');
+      fb.style.background = ok ? '#dcfce7' : '#fee2e2';
+      fb.style.borderColor = ok ? '#86efac' : '#fca5a5';
+      fb.style.color = ok ? '#166534' : '#991b1b';
+      fb.innerHTML = ok ? '✅ إجابة صحيحة (1 / 1)' : `❌ إجابتك: ${esc(chosen || 'لم تختر')} • الإجابة الصحيحة: <strong>${esc(p.answer)}</strong>`;
+    });
+  }
+
+  // Grade MCQ
+  (activeExam.mcq || []).forEach(m => {
+    const chosen = activeExamAnswers.mcq[m.id] || '';
+    const ok = chosen === m.answer;
+    if (ok) autoObjScore++;
+    const fb = document.getElementById('ex_mcq_fb_' + m.id);
+    fb.classList.remove('hidden');
+    fb.style.background = ok ? '#dcfce7' : '#fee2e2';
+    fb.style.borderColor = ok ? '#86efac' : '#fca5a5';
+    fb.style.color = ok ? '#166534' : '#991b1b';
+    fb.innerHTML = ok ? '✅ إجابة صحيحة (1 / 1)' : `❌ إجابتك: ${esc(chosen || 'لم تختر')} • الإجابة الصحيحة: <strong>${esc(m.answer)}</strong>`;
+  });
+
+  // Grade Essay
+  const essayDetails = [];
+  (activeExam.essay || []).forEach(es => {
+    const ta = document.getElementById('ex_ess_' + es.id);
+    const ans = ta ? ta.value.trim() : '';
+    if (ta) ta.disabled = true;
+    const pts = scoreEssayAuto(ans, es.keywords);
+    autoEssayScore += pts;
+    essayDetails.push({ id: es.id, q: es.q, model: es.model, studentAnswer: ans, score: pts, max: 2 });
+    const fb = document.getElementById('ex_ess_fb_' + es.id);
+    fb.classList.remove('hidden');
+    fb.innerHTML = `<strong>التقييم المبدئي: ${pts} / 2</strong><br>📌 <strong>الإجابة النموذجية:</strong> ${esc(es.model)}`;
+  });
+
+  // Disable choice buttons
+  document.querySelectorAll('#examQuestionsContainer .choice-btn').forEach(b => b.disabled = true);
+  document.getElementById('examSubmitArea').classList.add('hidden');
+
+  const finalScore = autoObjScore + autoEssayScore;
+  const sub = {
+    id: 'sub_' + Date.now(),
+    examId: activeExam.id,
+    examTitle: activeExam.title,
+    studentCode: currentUser.student.code,
+    studentName: currentUser.student.name,
+    objScore: autoObjScore,
+    essayScore: autoEssayScore,
+    finalScore,
+    totalMarks,
+    essayDetails,
+    reviewed: false,
+    teacherNote: '',
+    date: new Date().toISOString()
+  };
+  state.submissions.unshift(sub);
+  saveState();
+
+  const banner = document.getElementById('examResultBanner');
+  banner.classList.remove('hidden');
+  banner.innerHTML = `
+    <h3 style="font-size:21px;color:#166534;margin-bottom:6px;">🎉 تم تسليم الامتحان وحفظه للمراجعة بنجاح!</h3>
+    <p style="font-size:17px;font-weight:900;">الدرجة المبدئية: ${finalScore} من ${totalMarks} (${Math.round((finalScore/totalMarks)*100)}%)</p>
+    <p style="font-size:13.5px;color:#15803d;margin-top:4px;">تم حفظ إجاباتك المقالية في لوحة أ/ هشام سالم لمراجعتها واعتماد الدرجة النهائية. يمكنك مراجعة الإجابات النموذجية بالأعلى.</p>
+  `;
+  banner.scrollIntoView({ behavior: 'smooth' });
+  showToast('تم تسليم الامتحان بنجاح', 'success');
+}
+
+function exitExamRunner() {
+  destroyExamMap();
+  activeExam = null;
+  document.getElementById('examRunnerView').classList.add('hidden');
+  document.getElementById('examsListView').classList.remove('hidden');
+  renderExamsList();
+}
+
+// ==================== GUIDE / MALZAMAH ====================
+function initGuideTabs() {
+  const wrap = document.getElementById('guideTabs');
+  wrap.innerHTML = `<button class="sub-tab active" onclick="selectGuideTab('all', this)">📖 عرض المنهج كاملاً</button>` +
+    GUIDE_SECTIONS.map(s => `<button class="sub-tab" onclick="selectGuideTab('${s.id}', this)">${esc(s.tab)}</button>`).join('');
+}
+
+function selectGuideTab(id, btn) {
+  currentGuideTab = id;
+  document.querySelectorAll('#guideTabs .sub-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderGuide();
+}
+
+function renderGuide() {
+  const q = normalizeArabic(document.getElementById('guideSearchInput').value);
+  const list = GUIDE_SECTIONS.filter(s => {
+    const matchTab = currentGuideTab === 'all' || s.id === currentGuideTab;
+    if (!matchTab) return false;
+    if (!q) return true;
+    return normalizeArabic(s.title + ' ' + s.html).includes(q);
+  });
+  const box = document.getElementById('guideContentContainer');
+  if (!list.length) {
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد نتائج مطابقة لبحثك داخل الملزمة.</div>';
+    return;
+  }
+  box.innerHTML = list.map(s => `
+    <div class="guide-section">
+      <h3>${esc(s.title)}</h3>
+      <div>${s.html}</div>
+    </div>
+  `).join('');
+}
+
+// ==================== ADMIN DASHBOARD ====================
+function openAdminApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('studentApp').classList.add('hidden');
+  document.getElementById('adminApp').classList.remove('hidden');
+  renderAdminAll();
+}
+
+function renderAdminAll() {
+  renderAdminStats();
+  renderAdminStudents();
+  renderAdminSubmissions();
+  renderAdminExams();
+  renderAdminResults();
+}
+
+function renderAdminStats() {
+  const pending = state.submissions.filter(s => !s.reviewed).length;
+  document.getElementById('adminStatsRow').innerHTML = `
+    <div class="stat-box"><div class="num">${state.students.length}</div><div class="lbl">عدد الطلاب</div></div>
+    <div class="stat-box"><div class="num">${state.mapQuestions.length}</div><div class="lbl">سؤال خريطة</div></div>
+    <div class="stat-box"><div class="num">${state.exams.length}</div><div class="lbl">الامتحانات</div></div>
+    <div class="stat-box"><div class="num" style="color:${pending ? 'var(--accent)' : 'var(--success)'};">${pending}</div><div class="lbl">بانتظار المراجعة</div></div>
+  `;
+}
+
+function switchAdminTab(tab, btn) {
+  document.querySelectorAll('#adminApp .sub-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  ['students','submissions','exams','results','settings'].forEach(t => {
+    document.getElementById('adminTab_' + t).classList.toggle('hidden', t !== tab);
+  });
+  renderAdminAll();
+}
+
+function addStudent() {
+  const name = document.getElementById('newStudentName').value.trim();
+  let code = document.getElementById('newStudentCode').value.trim().toUpperCase();
+  if (!name) return showToast('أدخل اسم الطالب أولاً', 'error');
+  if (!code) code = 'HS' + Math.floor(1000 + Math.random() * 9000);
+  if (state.students.some(s => s.code.toUpperCase() === code)) {
+    return showToast('هذا الكود مستخدم بالفعل لطالب آخر', 'error');
+  }
+  state.students.unshift({ id: 'st_' + Date.now(), name, code, createdAt: new Date().toISOString() });
+  saveState();
+  document.getElementById('newStudentName').value = '';
+  document.getElementById('newStudentCode').value = '';
+  renderAdminAll();
+  showToast('تمت إضافة الطالب بكود: ' + code, 'success');
+}
+
+function deleteStudent(id) {
+  if (!confirm('هل تريد حذف هذا الطالب؟')) return;
+  state.students = state.students.filter(s => s.id !== id);
+  saveState();
+  renderAdminAll();
+  showToast('تم حذف الطالب');
+}
+
+function renderAdminStudents() {
+  const body = document.getElementById('adminStudentsBody');
+  if (!state.students.length) {
+    body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">لم يتم إضافة طلاب بعد. أضف أول طالب من الأعلى.</td></tr>';
+    return;
+  }
+  body.innerHTML = state.students.map(s => `
+    <tr>
+      <td><strong>${esc(s.name)}</strong></td>
+      <td><span class="pill teal" style="font-family:monospace;font-size:14px;">${esc(s.code)}</span></td>
+      <td>${formatDateAr(s.createdAt)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-secondary btn-sm" onclick="copyText('${esc(s.code)}')">📋 نسخ الكود</button>
+        <button class="btn-danger btn-sm" onclick="deleteStudent('${s.id}')">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderAdminExams() {
+  const box = document.getElementById('adminExamsManager');
+  box.innerHTML = state.exams.map(exam => {
+    const locked = isExamCurrentlyLocked(exam);
+    return `
+      <div class="q-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <h4 style="font-size:16px;font-weight:900;">${esc(exam.title)}</h4>
+            <span class="pill ${locked ? 'red' : 'green'}" style="margin-top:4px;">${locked ? '🔒 مغلق حالياً للطلاب' : '🔓 مفتوح ومتاح للطلاب'}</span>
+          </div>
+          <button class="${locked ? 'btn-success' : 'btn-danger'} btn-sm" onclick="toggleExamLock('${exam.id}')">
+            ${locked ? '🔓 فتح الامتحان الآن' : '🔒 قفل الامتحان'}
+          </button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;background:#fff;padding:12px;border-radius:10px;border:1px solid var(--border);">
+          <div style="flex:1;min-width:220px;">
+            <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">جدولة فتح تلقائي بالتاريخ والساعة (اختياري):</label>
+            <input type="datetime-local" id="unlock_${exam.id}" value="${esc(exam.unlockAt || '')}">
+          </div>
+          <button class="btn-accent btn-sm" onclick="saveExamSchedule('${exam.id}')">⏰ حفظ موعد الفتح</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleExamLock(examId) {
+  const exam = state.exams.find(e => e.id === examId);
+  if (!exam) return;
+  exam.locked = !exam.locked;
+  if (!exam.locked) exam.unlockAt = '';
+  saveState();
+  renderAdminExams();
+  showToast(exam.locked ? 'تم قفل الامتحان' : 'تم فتح الامتحان للطلاب', 'success');
+}
+
+function saveExamSchedule(examId) {
+  const exam = state.exams.find(e => e.id === examId);
+  const val = document.getElementById('unlock_' + examId).value;
+  if (!exam) return;
+  exam.unlockAt = val;
+  if (val) exam.locked = true;
+  saveState();
+  renderAdminExams();
+  showToast(val ? 'تم حفظ موعد الفتح التلقائي بنجاح' : 'تم إلغاء الجدولة', 'success');
+}
+
+function renderAdminSubmissions() {
+  const box = document.getElementById('adminSubmissionsList');
+  if (!state.submissions.length) {
+    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px;">لا توجد امتحانات مُسلّمة من الطلاب حتى الآن.</div>';
+    return;
+  }
+  box.innerHTML = state.submissions.map(sub => `
+    <div class="q-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <strong>🎓 ${esc(sub.studentName)}</strong> (${esc(sub.studentCode)}) — <span>${esc(sub.examTitle)}</span>
+          <div style="font-size:12.5px;color:var(--muted);">${formatDateAr(sub.date)}</div>
+        </div>
+        <span class="pill ${sub.reviewed ? 'green' : 'amber'}">${sub.reviewed ? '✅ معتمد' : '⏳ بانتظار المراجعة'} • ${sub.finalScore} / ${sub.totalMarks}</span>
+      </div>
+      <details>
+        <summary style="cursor:pointer;font-weight:800;color:var(--primary-dark);margin-bottom:10px;">عرض ومراجعة الإجابات المقالية وتعديل الدرجة</summary>
+        ${(sub.essayDetails || []).map((ed, i) => `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;">
+            <div style="font-weight:800;font-size:14px;">${i+1}- ${esc(ed.q)}</div>
+            <div style="font-size:13.5px;margin:5px 0;color:#1e293b;"><strong>إجابة الطالب:</strong> ${esc(ed.studentAnswer || '— (لم يجب)')}</div>
+            <div style="font-size:12.5px;color:#166534;background:#f0fdf4;padding:6px 10px;border-radius:8px;margin-bottom:6px;"><strong>النموذجية:</strong> ${esc(ed.model)}</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="font-size:13px;font-weight:700;">الدرجة (من ${ed.max}):</label>
+              <input type="number" min="0" max="${ed.max}" step="0.5" value="${ed.score}" id="rev_${sub.id}_${i}" style="width:90px;padding:5px 8px;">
+            </div>
+          </div>
+        `).join('')}
+        <div style="margin-top:10px;">
+          <label style="font-size:13px;font-weight:700;">ملاحظة تشجيعية للطالب:</label>
+          <input type="text" id="note_${sub.id}" value="${esc(sub.teacherNote || '')}" placeholder="مثال: ممتاز يا بطل استمر!">
+        </div>
+        <button class="btn-success btn-sm" style="margin-top:10px;" onclick="approveSubmission('${sub.id}')">✅ اعتماد الدرجة النهائية</button>
+      </details>
+    </div>
+  `).join('');
+}
+
+function approveSubmission(subId) {
+  const sub = state.submissions.find(s => s.id === subId);
+  if (!sub) return;
+  let newEssayTotal = 0;
+  (sub.essayDetails || []).forEach((ed, i) => {
+    const val = parseFloat(document.getElementById(`rev_${sub.id}_${i}`).value);
+    ed.score = isNaN(val) ? 0 : Math.max(0, Math.min(ed.max, val));
+    newEssayTotal += ed.score;
+  });
+  sub.essayScore = newEssayTotal;
+  sub.finalScore = sub.objScore + newEssayTotal;
+  sub.teacherNote = document.getElementById('note_' + sub.id).value.trim();
+  sub.reviewed = true;
+  saveState();
+  renderAdminAll();
+  showToast('تم اعتماد الدرجة النهائية للطالب بنجاح', 'success');
+}
+
+function renderAdminResults() {
+  const body = document.getElementById('adminResultsBody');
+  const rows = [];
+  state.submissions.forEach(s => rows.push({
+    name: s.studentName, type: 'امتحان', title: s.examTitle,
+    score: `${s.finalScore} / ${s.totalMarks}`,
+    status: s.reviewed ? 'معتمد' : 'مبدئي', date: s.date
+  }));
+  state.mapResults.forEach(m => rows.push({
+    name: m.studentName, type: 'خريطة', title: m.continentName,
+    score: `${m.score} / ${m.total}`,
+    status: 'مكتمل', date: m.date
+  }));
+  rows.sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">لا توجد نتائج مسجلة بعد.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td><span class="pill ${r.type==='امتحان'?'teal':'amber'}">${r.type}</span></td>
+      <td>${esc(r.title)}</td>
+      <td><strong>${r.score}</strong></td>
+      <td>${r.status}</td>
+      <td>${formatDateAr(r.date)}</td>
+    </tr>
+  `).join('');
+}
+
+function previewGuideAsAdmin() {
+  document.getElementById('adminApp').classList.add('hidden');
+  document.getElementById('studentApp').classList.remove('hidden');
+  document.getElementById('studentNameBadge').textContent = '👨‍🏫 معاينة المدرس';
+  document.getElementById('backToAdminFromGuideBtn').classList.remove('hidden');
+  initGuideTabs();
+  renderGuide();
+  switchStudentTab('guide');
+}
+
+function returnToAdminFromGuide() {
+  document.getElementById('studentApp').classList.add('hidden');
+  document.getElementById('adminApp').classList.remove('hidden');
+}
+
+function changeAdminPassword() {
+  const p = document.getElementById('newAdminPass').value.trim();
+  if (p.length < 4) return showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error');
+  state.adminPass = p;
+  saveState();
+  document.getElementById('newAdminPass').value = '';
+  showToast('تم تغيير كلمة مرور المدرس بنجاح', 'success');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hesham-platform-backup.json';
+  a.click();
+  showToast('تم تصدير النسخة الاحتياطية', 'success');
+}
+
+function importBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.adminPass || !Array.isArray(data.exams)) throw new Error('invalid');
+      state = data;
+      saveState();
+      renderAdminAll();
+      showToast('تم استيراد البيانات بنجاح', 'success');
+    } catch(e) {
+      showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+</script>
+</body>
+</html>
